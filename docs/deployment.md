@@ -10,7 +10,7 @@ Status: **belum diuji deploy sungguhan.** Konfigurasi `wrangler.jsonc` di `apps/
 | R2 bucket `tokobase-media` | api (gambar produk) | wajib |
 | KV `CACHE` | api (cache katalog) | rencana |
 | KV `SESSION` | storefront | diminta adapter Astro Cloudflare; tambahkan atau nonaktifkan sesi |
-| Cron Trigger | api (pesanan kedaluwarsa) | rencana |
+| Cron Trigger | api (pesanan kedaluwarsa) | wajib |
 
 ## Langkah manual (sementara, sebelum ada tombol "Deploy to Cloudflare")
 

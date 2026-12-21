@@ -84,5 +84,4 @@ UI admin: tab **Pembayaran**. Lihat [ADR 0009](decisions/0009-pembayaran-manual.
 ## Yang masih harus dibuat
 
 - Adapter doit.id. Cek ulang harga, fitur, dan dokumentasi API di situs mereka sebelum membangun. Catatan saat riset: platform masih baru, bukan pemegang izin PJP sendiri (menggunakan mitra berlisensi BI), dan metode yang tampil hanya VA, QRIS, dan transfer bank.
-- Cron kedaluwarsa: pesanan `awaiting_payment` dengan `expires_at` lewat menjadi `cancelled` (`cancelReason: payment_expired`), pembayaran `expired`, dan stok yang direservasi dikembalikan.
 - Peringatan di admin untuk event webhook dengan `amount_mismatch`.

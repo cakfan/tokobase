@@ -9,6 +9,7 @@ import { products } from "./routes/products";
 import { media } from "./routes/media";
 import { checkout } from "./routes/checkout";
 import { webhooks } from "./routes/webhooks";
+import { expireStaleOrders } from "@tokobase/core/expiry";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -61,4 +62,13 @@ app.onError((err, c) => {
   return c.json({ error: "internal_error" }, 500);
 });
 
-export default app;
+const scheduled = async (_controller: ScheduledController, env: Env, _ctx: ExecutionContext) => {
+  try {
+    const result = await expireStaleOrders(createDb(env.DB));
+    console.log("expiry cron", result);
+  } catch (err) {
+    console.error("expiry cron failed", err);
+  }
+};
+
+export default { fetch: app.fetch, scheduled };
