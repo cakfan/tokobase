@@ -22,6 +22,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Ongkos kirim (adapter) dan notifikasi email (ADR 0014, `docs/shipping-email.md`)
 - [x] Setup wizard dan tombol Deploy to Cloudflare (ADR 0015, `docs/setup.md`)
 - [x] Sistem tema (sections + blocks) dan editor layout (ADR 0016, `docs/theming.md`)
+- [x] Hooks/event untuk plugin (ADR 0017, `docs/plugins.md`)
 
 ## Berikutnya (urutan disarankan)
 
@@ -36,7 +37,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 9. [x] Ongkos kirim (adapter), notifikasi email — selesai, lihat bagian Selesai
 10. [x] Setup wizard dan tombol Deploy to Cloudflare — selesai, lihat bagian Selesai
 11. [x] Sistem tema (sections + blocks) dan editor layout — selesai, lihat bagian Selesai
-12. [ ] Hooks/event untuk plugin
+12. [x] Hooks/event untuk plugin — selesai, lihat bagian Selesai
 
 ## Pertanyaan terbuka
 

@@ -3,6 +3,7 @@ import { desc, eq } from "drizzle-orm";
 import { createDb, schema } from "@tokobase/db";
 import { OrderTransitionError, transitionOrder } from "@tokobase/core/orders";
 import { ORDER_TRANSITIONS } from "@tokobase/core/state-machine";
+import { dispatchEvent } from "../plugins/registry";
 import { orderStatusSchema, orderStatusUpdateSchema } from "@tokobase/shared";
 import type { AuthSession } from "../auth";
 import type { Env } from "../env";
@@ -66,6 +67,13 @@ adminOrders.post("/:id/status", async (c) => {
       actor,
       parsed.data.reason,
     );
+    await dispatchEvent(c.env, {
+      type: "order.status_changed",
+      orderId: result.orderId,
+      from: result.from,
+      to: result.to,
+      actor,
+    });
     return c.json(result);
   } catch (err) {
     if (err instanceof OrderTransitionError) {

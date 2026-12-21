@@ -96,6 +96,12 @@ export type SetupConfig = {
   emailProvider: string;
 };
 
+export type EventLogEntry = {
+  at: string;
+  type: string;
+  payload: Record<string, unknown>;
+};
+
 export type StoreSettings = {
   id: string;
   storeName: string;

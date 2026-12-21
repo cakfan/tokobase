@@ -11,7 +11,8 @@
     "./expiry": "./src/expiry.ts",
     "./orders": "./src/orders.ts",
     "./shipping": "./src/shipping.ts",
-    "./notifications": "./src/notifications.ts"
+    "./notifications": "./src/notifications.ts",
+    "./events": "./src/events.ts"
   },
   "scripts": { "typecheck": "tsc --noEmit" },
   "dependencies": {

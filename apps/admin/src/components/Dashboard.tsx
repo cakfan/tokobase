@@ -4,8 +4,9 @@ import { ProductsPanel } from "./ProductsPanel";
 import { PaymentsPanel } from "./PaymentsPanel";
 import { OrdersPanel } from "./OrdersPanel";
 import { ThemeEditor } from "./ThemeEditor";
+import { EventsPanel } from "./EventsPanel";
 
-type Tab = "ringkasan" | "produk" | "pesanan" | "pembayaran" | "tema" | "pengguna" | "keamanan";
+type Tab = "ringkasan" | "produk" | "pesanan" | "pembayaran" | "tema" | "event" | "pengguna" | "keamanan";
 
 type AdminUser = {
   id: string;
@@ -51,6 +52,9 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         <button type="button" className={tab === "tema" ? "active" : ""} onClick={() => setTab("tema")}>
           Tema
         </button>
+        <button type="button" className={tab === "event" ? "active" : ""} onClick={() => setTab("event")}>
+          Event
+        </button>
         <button type="button" className={tab === "pengguna" ? "active" : ""} onClick={() => setTab("pengguna")}>
           Pengguna
         </button>
@@ -73,6 +77,7 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         {tab === "pesanan" && <OrdersPanel />}
         {tab === "pembayaran" && <PaymentsPanel />}
         {tab === "tema" && <ThemeEditor />}
+        {tab === "event" && <EventsPanel />}
         {tab === "pengguna" && <UsersPanel />}
         {tab === "keamanan" && <SecurityPanel initialEnabled={user.twoFactorEnabled === true} />}
       </main>
