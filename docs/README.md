@@ -7,6 +7,7 @@
 | [database.md](database.md) | Skema, konvensi, dan cara membuat migrasi |
 | [catalog.md](catalog.md) | Produk, varian, upload gambar, dan endpoint katalog |
 | [checkout.md](checkout.md) | Checkout, perhitungan total di server, dan reservasi stok |
+| [cron.md](cron.md) | Pembatalan otomatis pesanan kedaluwarsa dan pelepasan stok |
 | [authentication.md](authentication.md) | Autentikasi admin, sesi, 2FA, dan konfigurasi rahasianya |
 | [payments.md](payments.md) | Adapter pembayaran, state machine, webhook |
 | [brand-guideline.md](brand-guideline.md) | Identitas merek: logo, warna, tipografi, suara |

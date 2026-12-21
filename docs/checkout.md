@@ -37,7 +37,7 @@ Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` 
 
 - Batas bayar default **15 menit** sejak checkout (`orders.expires_at`, `payments.expires_at`).
 - `reserved` adalah stok yang ditahan pesanan belum dibayar; `stock` adalah stok fisik. Stok tersedia = `stock - reserved`.
-- **Cron pengosongan belum ada** (roadmap item 5), jadi reservasi yang kedaluwarsa belum dikembalikan otomatis. Ini utang teknis yang harus diselesaikan sebelum checkout dipakai produksi.
+- Pesanan yang lewat batas bayar dibatalkan otomatis oleh cron setiap 10 menit dan stoknya dilepas ([cron.md](cron.md)).
 
 ## Error
 
@@ -53,7 +53,6 @@ Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` 
 ## Yang belum ada
 
 - Keranjang persisten / endpoint `/api/v1/cart`.
-- Cron kedaluwarsa yang membatalkan pesanan dan melepas `reserved`.
 - Gateway pembayaran lain (doit.id, dll). Adapter `manual` sudah ada ([payments.md](payments.md)).
 - Admin daftar/detail pesanan (item 7) dan storefront checkout (item 6).
 - Ongkos kirim dan kupon (item 9).
