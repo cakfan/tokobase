@@ -29,7 +29,7 @@ Transisi yang tidak diizinkan ditolak `409 invalid_transition`. Status terminal 
 ## Yang terjadi saat perubahan status
 
 1. `transitionOrder` di `packages/core/src/orders.ts` memuat pesanan dan memanggil `canTransitionOrder`.
-2. UPDATE pesanan memakai guard `WHERE id = ? AND status = <status lama>`, jadi perubahan ganda tidak menimpa status baru.
+2. UPDATE pesanan memakai guard `WHERE id = ? AND status = <status lama>` dan **diklaim lebih dulu** dengan `returning()`. Hanya request yang benar-benar mengubah status yang boleh menulis event; transisi ganda ditolak. Lihat [ADR 0013](decisions/0013-claim-then-act-untuk-konkurensi.md).
 3. Satu baris `order_events` ditulis dengan `from_status`, `to_status`, actor `admin:<userId>`, dan alasan.
 4. Bila status tujuan `refunded`, pembayaran terkait juga diubah ke `refunded` bila transisinya diizinkan.
 5. Semua perubahan dijalankan dalam satu `db.batch`.

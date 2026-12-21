@@ -40,15 +40,22 @@ export async function transitionOrder(
   }
 
   const now = new Date();
+
+  // Claim the row first: only one concurrent caller can flip this status.
+  const [claimed] = await db
+    .update(orders)
+    .set({
+      status: to,
+      updatedAt: now,
+      ...(to === "cancelled" && reason ? { cancelReason: reason } : {}),
+    })
+    .where(and(eq(orders.id, order.id), eq(orders.status, order.status)))
+    .returning({ id: orders.id });
+  if (!claimed) {
+    throw new OrderTransitionError("invalid_transition", "Status berubah saat transisi diproses.");
+  }
+
   const statements = [
-    db
-      .update(orders)
-      .set({
-        status: to,
-        updatedAt: now,
-        ...(to === "cancelled" && reason ? { cancelReason: reason } : {}),
-      })
-      .where(and(eq(orders.id, order.id), eq(orders.status, order.status))),
     db.insert(orderEvents).values({
       id: crypto.randomUUID(),
       orderId: order.id,

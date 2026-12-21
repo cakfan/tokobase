@@ -11,6 +11,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "review": "bun scripts/review.ts",
+    "test:race": "bun run --filter @tokobase/api test:race",
     "db:generate": "bun run --filter @tokobase/db generate",
     "db:migrate:local": "bun run --filter @tokobase/api db:migrate:local"
   },

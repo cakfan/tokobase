@@ -77,7 +77,7 @@ Aturan yang diterapkan `confirmPayment` di `packages/core/src/payments.ts`:
 1. Jumlah yang dimasukkan admin **harus sama** dengan `payments.amount`, kalau tidak ditolak (`409 amount_mismatch`).
 2. Transisi status dicek lewat `state-machine.ts` (`pending → paid`, `awaiting_payment → paid`).
 3. Reservasi stok diubah jadi stok terpakai: `stock = stock - qty` dan `reserved = reserved - qty` untuk tiap varian, dengan guard.
-4. Semua UPDATE + `order_events` (actor `admin:<userId>`) dijalankan dalam satu `db.batch` dengan guard status.
+4. Status pesanan dan pembayaran **diklaim lebih dulu** dengan `UPDATE … WHERE status = <lama> … returning()`; hanya pemenang klaim yang menulis `order_events` (actor `admin:<userId>`) dan mengubah stok. Lihat [ADR 0013](decisions/0013-claim-then-act-untuk-konkurensi.md).
 
 UI admin: tab **Pembayaran**. Lihat [ADR 0009](decisions/0009-pembayaran-manual.md).
 

@@ -17,7 +17,7 @@ Tujuan: setiap perubahan punya alasan yang tercatat, bisa diverifikasi, dan doku
 
 - `git diff --check` untuk staged dan unstaged (spasi, konflik, baris kosong bermasalah);
 - pemindaian sederhana untuk pola rahasia di file yang berubah (file `.example`, `.dev.vars`, dan dokumentasi dilewati);
-- `bun run typecheck` dan `bun run build`;
+- `bun run typecheck`, `bun run build`, dan `bun run test:race` (regresi konkurensi core);
 - pencetakan checklist manual yang **tetap harus Anda centang sendiri**.
 
 Checklist manual:
