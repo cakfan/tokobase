@@ -1,6 +1,7 @@
 export interface Env {
   DB: D1Database;
-  // BUCKET: R2Bucket;
+  // Gambar produk. Buat bucket `tokobase-media` sebelum deploy (lihat docs/deployment.md).
+  BUCKET: R2Bucket;
   // CACHE: KVNamespace;
 
   // Rahasia autentikasi (diisi lewat `wrangler secret put` / .dev.vars):

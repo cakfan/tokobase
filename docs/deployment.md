@@ -7,7 +7,7 @@ Status: **belum diuji deploy sungguhan.** Konfigurasi `wrangler.jsonc` di `apps/
 | Sumber daya | Dipakai oleh | Status |
 |---|---|---|
 | D1 database `tokobase` | api | wajib |
-| R2 bucket `tokobase-media` | api (gambar produk) | rencana |
+| R2 bucket `tokobase-media` | api (gambar produk) | wajib |
 | KV `CACHE` | api (cache katalog) | rencana |
 | KV `SESSION` | storefront | diminta adapter Astro Cloudflare; tambahkan atau nonaktifkan sesi |
 | Cron Trigger | api (pesanan kedaluwarsa) | rencana |
@@ -17,6 +17,7 @@ Status: **belum diuji deploy sungguhan.** Konfigurasi `wrangler.jsonc` di `apps/
 ```bash
 bunx wrangler login
 bunx wrangler d1 create tokobase               # salin database_id ke apps/api/wrangler.jsonc
+bunx wrangler r2 bucket create tokobase-media   # penyimpanan gambar produk
 bun run --filter @tokobase/api db:migrate:remote   # terapkan migrasi
 bun run --filter @tokobase/api deploy
 bun run --filter @tokobase/admin build && (cd apps/admin && bunx wrangler deploy)

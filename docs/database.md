@@ -13,6 +13,8 @@ D1 (SQLite) dengan Drizzle ORM. Skema ada di `packages/db/src/schema.ts`; migras
 | `order_events` | Audit log perubahan status pesanan (siapa, kapan, kenapa). |
 | `user`, `session`, `account`, `verification`, `two_factor` | Autentikasi admin oleh Better Auth. Lihat [authentication.md](authentication.md). |
 
+`products.metadata.images` menyimpan array kunci objek R2 (lihat [catalog.md](catalog.md)); `product_variants.reserved` hanya diubah oleh reservasi checkout, bukan oleh form admin.
+
 ## Konvensi
 
 - **ID** berupa text (UUID/ULID dibuat di aplikasi), bukan autoincrement, agar mudah dipindah antar database.

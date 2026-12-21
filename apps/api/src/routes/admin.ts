@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { getAuthSession, type AuthSession } from "../auth";
 import type { Env } from "../env";
+import { adminProducts } from "./admin-products";
+import { adminMedia } from "./admin-media";
 
 type Variables = { session: AuthSession };
 
@@ -12,6 +14,10 @@ admin.use("*", async (c, next) => {
   c.set("session", session);
   await next();
 });
+
+// Daftarkan setelah middleware di atas: semua route ini butuh sesi/admin.
+admin.route("/products", adminProducts);
+admin.route("/media", adminMedia);
 
 admin.get("/me", (c) => {
   const { user } = c.get("session");

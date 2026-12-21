@@ -1,0 +1,49 @@
+const apiUrl = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
+export type Variant = {
+  id: string;
+  productId: string;
+  sku: string;
+  name: string;
+  price: number;
+  stock: number;
+  reserved: number;
+  metadata: Record<string, unknown> | null;
+};
+
+export type Product = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  status: "draft" | "active" | "archived";
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+  updatedAt: string;
+  variants?: Variant[];
+};
+
+export function mediaUrl(key: string): string {
+  return `${apiUrl}/api/media/${encodeURIComponent(key).replace(/%2F/gi, "/")}`;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const isForm = init.body instanceof FormData;
+  const response = await fetch(`${apiUrl}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: {
+      ...(init.body && !isForm ? { "Content-Type": "application/json" } : {}),
+      ...init.headers,
+    },
+  });
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as
+      | { message?: string; error?: string }
+      | null;
+    throw new Error(payload?.message ?? payload?.error ?? `HTTP ${response.status}`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}

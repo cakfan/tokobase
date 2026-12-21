@@ -5,6 +5,8 @@ import type { Env } from "./env";
 import { createAuth } from "./auth";
 import { admin } from "./routes/admin";
 import { authStatus } from "./routes/auth-status";
+import { products } from "./routes/products";
+import { media } from "./routes/media";
 import { webhooks } from "./routes/webhooks";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -43,10 +45,12 @@ app.all("/api/auth/*", async (c) => {
   return createAuth(c.env).handler(c.req.raw);
 });
 
+app.route("/api/media", media);
 app.route("/api/v1/auth", authStatus);
+app.route("/api/v1/products", products);
 app.route("/api/v1/admin", admin);
 
-// TODO: /api/v1/products, /api/v1/cart, /api/v1/checkout (lihat docs/roadmap.md)
+// TODO: /api/v1/cart, /api/v1/checkout (lihat docs/roadmap.md)
 app.route("/api/v1/webhooks", webhooks);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));

@@ -7,6 +7,7 @@
 3. **Logika domain di `packages/core`**, bukan di route. Route API tipis: validasi, panggil core, kembalikan hasil.
 4. **Fundamental dulu**: autentikasi admin, pembayaran lewat adapter, status lewat state machine, webhook idempoten, sebelum fitur.
 5. **Autentikasi di API, bukan di tiap app**: admin dan storefront adalah klien dari sesi yang sama. Lihat [ADR 0006](decisions/0006-autentikasi-admin.md).
+6. **Gambar di R2, referensinya di D1**: Worker tidak memproses gambar. Lihat [ADR 0007](decisions/0007-penyimpanan-media.md).
 
 ## Diagram
 
@@ -14,7 +15,7 @@
  Pembeli ──> storefront (Astro SSR, Workers) ──┐
                                                 ├──> api (Hono, Workers) ──> D1 (SQLite)
  Pemilik ──> admin (React SPA, static assets) ──┘          │   │
-                                                           │   ├──> R2   (gambar produk, rencana)
+                                                           │   ├──> R2   (gambar produk)
  Provider pembayaran ── webhook ───────────────────────────┘   └──> KV   (cache, rencana)
  Cron Trigger ──> api (pesanan kedaluwarsa, pelepasan stok)
 ```
@@ -24,7 +25,7 @@
 | Komponen | Teknologi | Tanggung jawab |
 |---|---|---|
 | `apps/api` | Hono, Workers | REST API, webhook pembayaran, cron |
-| `apps/admin` | React, Vite | Masuk, kelola pengguna, produk, pesanan, pengaturan |
+| `apps/admin` | React, Vite | Masuk, kelola produk/varian dan pengguna, pesanan, pengaturan |
 | `apps/storefront` | Astro SSR | Katalog, keranjang, checkout |
 | `packages/db` | Drizzle, D1 | Skema dan migrasi |
 | `packages/core` | TypeScript murni | State machine, adapter dan webhook pembayaran |

@@ -13,9 +13,11 @@
       "database_id": "REPLACE_WITH_D1_ID",
       "migrations_dir": "../../packages/db/migrations"
     }
-  ]
+  ],
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "tokobase-media" }
+  ],
   // Aktifkan bila dibutuhkan (lihat docs/deployment.md):
-  // "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "tokobase-media" }],
   // "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_ID" }],
   // "triggers": { "crons": ["*/10 * * * *"] }
 }
