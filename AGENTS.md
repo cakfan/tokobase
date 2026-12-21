@@ -71,7 +71,7 @@ Sebuah perubahan dianggap selesai bila:
 
 ## Yang belum ada (jangan berpura-pura sudah ada)
 
-Route keranjang/checkout, reservasi stok, cron kedaluwarsa, adapter pembayaran konkret, sistem tema, setup wizard. Autentikasi admin sudah ada (lihat `docs/authentication.md`); CRUD produk/varian dan upload gambar sudah ada (lihat `docs/catalog.md`). Lihat `docs/roadmap.md` untuk urutan pengerjaan dan perbarui daftar itu saat menyelesaikan item.
+Route keranjang, cron kedaluwarsa, adapter pembayaran konkret, sistem tema, setup wizard. Autentikasi admin sudah ada (lihat `docs/authentication.md`); CRUD produk/varian di `docs/catalog.md` dan checkout + reservasi stok di `docs/checkout.md`. Lihat `docs/roadmap.md` untuk urutan pengerjaan dan perbarui daftar itu saat menyelesaikan item.
 
 ## Bila ragu
 

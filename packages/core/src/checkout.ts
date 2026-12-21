@@ -1,0 +1,194 @@
+import { and, eq, inArray, sql } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import * as schema from "@tokobase/db/schema";
+import { orderEvents, orderItems, orders, payments, productVariants } from "@tokobase/db/schema";
+import type { CheckoutInput } from "@tokobase/shared";
+
+type Db = DrizzleD1Database<typeof schema>;
+type VariantRow = typeof productVariants.$inferSelect;
+
+export class CheckoutError extends Error {
+  constructor(
+    public readonly code: "variant_not_found" | "out_of_stock" | "internal_error",
+    message: string,
+  ) {
+    super(message);
+    this.name = "CheckoutError";
+  }
+}
+
+export interface CheckoutResult {
+  orderId: string;
+  orderNumber: string;
+  status: "awaiting_payment";
+  subtotal: number;
+  shippingCost: number;
+  discountTotal: number;
+  total: number;
+  expiresAt: Date;
+  paymentId: string;
+  paymentStatus: "pending";
+}
+
+type Aggregated = { variantId: string; quantity: number; variant: VariantRow };
+
+function orderNumber(now: Date): string {
+  const date = now.toISOString().slice(0, 10).replace(/-/g, "");
+  const suffix = Array.from(crypto.getRandomValues(new Uint8Array(3)))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+  return `INV-${date}-${suffix}`;
+}
+
+async function releaseStock(db: Db, items: Aggregated[]): Promise<void> {
+  if (!items.length) return;
+  const statements = items.map((item) =>
+    db
+      .update(productVariants)
+      .set({ reserved: sql`${productVariants.reserved} - ${item.quantity}` })
+      .where(eq(productVariants.id, item.variantId)),
+  );
+  await db.batch(statements as unknown as [(typeof statements)[0], ...(typeof statements)[0][]]);
+}
+
+/** Hitung total di server, buat pesanan, dan tahan stok dengan UPDATE bersyarat. */
+export async function createCheckout(
+  db: Db,
+  input: CheckoutInput,
+  options: { expiresInMinutes?: number } = {},
+): Promise<CheckoutResult> {
+  // Satu varian bisa muncul lebih dari sekali di keranjang; gabungkan dulu.
+  const quantities = new Map<string, number>();
+  for (const item of input.items) {
+    quantities.set(item.variantId, (quantities.get(item.variantId) ?? 0) + item.quantity);
+  }
+
+  const ids = [...quantities.keys()];
+  const variants = await db.select().from(productVariants).where(inArray(productVariants.id, ids));
+  if (variants.length !== ids.length) {
+    throw new CheckoutError("variant_not_found", "Salah satu varian tidak ditemukan.");
+  }
+
+  const aggregated: Aggregated[] = variants.map((variant) => ({
+    variantId: variant.id,
+    quantity: quantities.get(variant.id)!,
+    variant,
+  }));
+
+  for (const item of aggregated) {
+    if (item.variant.stock - item.variant.reserved < item.quantity) {
+      throw new CheckoutError("out_of_stock", `Stok ${item.variant.sku} tidak mencukupi.`);
+    }
+  }
+
+  const subtotal = aggregated.reduce((sum, item) => sum + item.variant.price * item.quantity, 0);
+  const shippingCost = 0; // adapter ongkos kirim belum ada (roadmap item 9)
+  const discountTotal = 0; // kupon belum ada
+  const total = subtotal + shippingCost - discountTotal;
+
+  // Tahan stok lebih dulu. Guard di `where` mencegah oversell bila dua checkout bersamaan.
+  const reservations = aggregated.map((item) =>
+    db
+      .update(productVariants)
+      .set({ reserved: sql`${productVariants.reserved} + ${item.quantity}` })
+      .where(
+        and(
+          eq(productVariants.id, item.variantId),
+          sql`${productVariants.stock} - ${productVariants.reserved} >= ${item.quantity}`,
+        ),
+      ),
+  );
+  const results = await db.batch(reservations as unknown as [(typeof reservations)[0], ...(typeof reservations)[0][]]);
+
+  const applied: Aggregated[] = [];
+  let declined = false;
+  aggregated.forEach((item, index) => {
+    // Drizzle mengembalikan D1Result apa adanya: jumlah baris ada di `meta.changes`.
+    const result = results[index] as { meta?: { changes?: number } } | undefined;
+    const changes = result?.meta?.changes ?? 0;
+    if (changes === 1) applied.push(item);
+    else declined = true;
+  });
+
+  if (declined) {
+    await releaseStock(db, applied);
+    throw new CheckoutError("out_of_stock", "Stok berubah saat checkout. Silakan coba lagi.");
+  }
+
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + (options.expiresInMinutes ?? 15) * 60_000);
+  const orderId = crypto.randomUUID();
+  const paymentId = crypto.randomUUID();
+  const number = orderNumber(now);
+
+  const statements = [
+    db.insert(orders).values({
+      id: orderId,
+      number,
+      status: "awaiting_payment",
+      customerEmail: input.email,
+      customerPhone: input.phone ?? null,
+      subtotal,
+      shippingCost,
+      discountTotal,
+      total,
+      expiresAt,
+      createdAt: now,
+      updatedAt: now,
+    }),
+    db.insert(orderEvents).values({
+      id: crypto.randomUUID(),
+      orderId,
+      fromStatus: null,
+      toStatus: "awaiting_payment",
+      actor: "customer",
+      reason: "checkout",
+      createdAt: now,
+    }),
+    db.insert(payments).values({
+      id: paymentId,
+      orderId,
+      provider: input.paymentProvider,
+      method: input.paymentMethod ?? null,
+      amount: total,
+      status: "pending",
+      expiresAt,
+      createdAt: now,
+      updatedAt: now,
+    }),
+    ...aggregated.map((item) =>
+      db.insert(orderItems).values({
+        id: crypto.randomUUID(),
+        orderId,
+        variantId: item.variantId,
+        sku: item.variant.sku,
+        name: item.variant.name,
+        unitPrice: item.variant.price,
+        quantity: item.quantity,
+        lineTotal: item.variant.price * item.quantity,
+      }),
+    ),
+  ];
+
+  try {
+    await db.batch(statements as unknown as [(typeof statements)[0], ...(typeof statements)[0][]]);
+  } catch (err) {
+    console.error("checkout: failed to create order", err);
+    await releaseStock(db, aggregated);
+    throw new CheckoutError("internal_error", "Gagal membuat pesanan. Stok dikembalikan.");
+  }
+
+  return {
+    orderId,
+    orderNumber: number,
+    status: "awaiting_payment",
+    subtotal,
+    shippingCost,
+    discountTotal,
+    total,
+    expiresAt,
+    paymentId,
+    paymentStatus: "pending",
+  };
+}
