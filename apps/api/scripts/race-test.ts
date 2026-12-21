@@ -18,6 +18,8 @@ import {
 } from "../../../packages/core/src/index";
 import { transitionOrder, OrderTransitionError } from "../../../packages/core/src/index";
 import { doitAdapter } from "../src/payments/doit";
+import { flatShippingAdapter } from "../src/shipping/flat";
+import { consoleEmailAdapter } from "../src/email/console";
 
 const MIGRATIONS = join(import.meta.dir, "../../../packages/db/migrations");
 
@@ -201,6 +203,17 @@ console.log("--- duplicate webhook ---");
     rejected = error instanceof WebhookVerificationError;
   }
   assert(rejected, "bad signature is rejected");
+}
+
+console.log("--- shipping and email adapters ---");
+{
+  const env = { SHIPPING_FLAT_RATE: "15000", SHIPPING_FREE_THRESHOLD: "200000" } as Parameters<typeof flatShippingAdapter.quote>[1];
+  const paid = await flatShippingAdapter.quote({ subtotal: 100000, items: [{ variantId: "x", quantity: 1 }] }, env);
+  assert(paid.cost === 15000, "flat shipping applies the configured rate");
+  const free = await flatShippingAdapter.quote({ subtotal: 250000, items: [{ variantId: "x", quantity: 1 }] }, env);
+  assert(free.cost === 0 && free.label === "Gratis ongkos kirim", "free threshold waives shipping");
+  await consoleEmailAdapter.send({ to: "buyer@test.local", subject: "test", text: "test" }, {} as Parameters<typeof consoleEmailAdapter.send>[1]);
+  assert(true, "console email adapter sends without throwing");
 }
 
 console.log("All race regression tests passed.");

@@ -25,7 +25,7 @@ Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` 
 
 1. Varian yang sama digabungkan (duplikat di keranjang dijumlahkan).
 2. Semua varian diambil dalam **satu query**. Varian tidak ditemukan → 404.
-3. Subtotal dihitung dari `price * quantity` di server. `shippingCost = 0`, `discountTotal = 0`, `total = subtotal`. Semua integer rupiah.
+3. Subtotal dihitung dari `price * quantity` di server. Ongkos kirim diambil dari adapter (`flat` by default), `discountTotal = 0`, `total = subtotal + shippingCost`. Semua integer rupiah.
 4. Stok ditahan dengan `UPDATE … SET reserved = reserved + qty WHERE id = ? AND stock - reserved >= qty`. Bila ada yang gagal, stok yang sudah ditahan dikembalikan dan checkout ditolak (409).
 5. Adapter provider dipanggil lewat callback `preparePayment` sebelum baris dibuat. Core tidak tahu aturan provider; adapter boleh mengubah `amount` (mis. manual menambah kode unik) dan memberi `instructions`.
 6. Pesanan, `order_items` (snapshot SKU/nama/harga), `order_events`, dan baris `payments` dibuat dalam satu `db.batch`. Bila adapter maupun batch gagal, stok dikembalikan.
@@ -55,4 +55,4 @@ Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` 
 - Keranjang persisten / endpoint `/api/v1/cart`.
 - Gateway pembayaran lain (doit.id, dll). Adapter `manual` sudah ada ([payments.md](payments.md)).
 - Admin daftar/detail pesanan (item 7) dan storefront checkout (item 6).
-- Ongkos kirim dan kupon (item 9).
+- Kupon dan diskon (ongkos kirim sudah ada di [shipping-email.md](shipping-email.md)).

@@ -25,7 +25,9 @@ export type CheckoutResponse = {
   orderId: string;
   orderNumber: string;
   status: "awaiting_payment";
+  subtotal: number;
   total: number;
+  shipping: { cost: number; label: string };
   expiresAt: string;
   payment: {
     id: string;

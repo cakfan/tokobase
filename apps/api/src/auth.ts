@@ -3,6 +3,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { admin, twoFactor } from "better-auth/plugins";
 import { createDb, schema } from "@tokobase/db";
 import type { Env } from "./env";
+import { emailAdapter } from "./email/registry";
 
 function trustedOrigins(env: Env): string[] {
   const configured = env.ADMIN_ORIGINS?.split(",")
@@ -35,10 +36,15 @@ export function createAuth(env: Env) {
       enabled: true,
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
-      // TODO: ganti dengan pengirim email sungguhan saat provider email tersedia.
-      // Untuk sekarang tautan reset hanya dicetak di log Worker saat dev.
       sendResetPassword: async ({ user, url }) => {
-        console.info(`[auth] reset password untuk ${user.email}: ${url}`);
+        await emailAdapter(env).send(
+          {
+            to: user.email,
+            subject: "Reset kata sandi Tokobase",
+            text: `Gunakan tautan ini untuk mengganti kata sandi Anda: ${url}`,
+          },
+          env,
+        );
       },
     },
     session: {

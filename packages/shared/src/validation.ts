@@ -15,6 +15,14 @@ export const checkoutSchema = z.object({
   items: z.array(checkoutItemSchema).min(1),
   paymentProvider: z.string().min(1),
   paymentMethod: z.string().optional(),
+  shippingProvider: z.string().min(1).optional(),
+  shippingAddress: z
+    .object({
+      city: z.string().max(100).optional(),
+      province: z.string().max(100).optional(),
+      postalCode: z.string().max(10).optional(),
+    })
+    .optional(),
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
