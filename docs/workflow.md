@@ -6,15 +6,36 @@ Tujuan: setiap perubahan punya alasan yang tercatat, bisa diverifikasi, dan doku
 
 1. **Issue** — satu item kerja = satu issue. Pakai template di `.github/ISSUE_TEMPLATE/` (fitur, bug, dokumentasi). Tulis kriteria selesai yang bisa diverifikasi.
 2. **Branch** — buat branch dari `main` dengan nama `feat/<nomor>-<ringkasan>`, `fix/...`, atau `docs/...`. `main` selalu siap di-deploy.
-3. **Commit** — kecil dan fokus. Format `type: ringkasan` dalam bahasa Inggris (`feat`, `fix`, `docs`, `refactor`, `chore`). Lihat [conventions.md](conventions.md).
-4. **Push + PR** — push branch, buka pull request, isi template `.github/pull_request_template.md`. Boleh dibuka sebagai draft sebelum selesai.
-5. **CI** — `.github/workflows/ci.yml` menjalankan `bun install --frozen-lockfile`, `bun run typecheck`, dan `bun run build` pada setiap push ke `main` dan setiap PR. Merge hanya bila hijau.
+3. **Review sebelum commit (wajib)** — jalankan `bun run review`, lalu baca kembali diff yang dibuat/diubah. Skrip itu memeriksa whitespace, memindai kemungkinan rahasia, menjalankan `typecheck` dan `build`, serta mencetak checklist manual. Lihat detail di bawah.
+4. **Commit** — kecil dan fokus. Format `type: ringkasan` dalam bahasa Inggris (`feat`, `fix`, `docs`, `refactor`, `chore`). Lihat [conventions.md](conventions.md).
+5. **Push + PR** — push branch, buka pull request, isi template `.github/pull_request_template.md`. Boleh dibuka sebagai draft sebelum selesai.
+6. **CI** — `.github/workflows/ci.yml` menjalankan `bun install --frozen-lockfile`, `bun run typecheck`, dan `bun run build` pada setiap push ke `main` dan setiap PR. Merge hanya bila hijau.
+
+## Review sebelum commit
+
+`bun run review` adalah gerbang lokal sebelum `git commit`. Skrip `scripts/review.ts` melakukan:
+
+- `git diff --check` untuk staged dan unstaged (spasi, konflik, baris kosong bermasalah);
+- pemindaian sederhana untuk pola rahasia di file yang berubah (file `.example`, `.dev.vars`, dan dokumentasi dilewati);
+- `bun run typecheck` dan `bun run build`;
+- pencetakan checklist manual yang **tetap harus Anda centang sendiri**.
+
+Checklist manual:
+
+- [ ] Diff dibaca baris per baris, bukan hanya ringkasan `git diff --stat`.
+- [ ] Perubahan sesuai issue/rencana; tidak ada file yang tidak sengaja ikut.
+- [ ] Input baru divalidasi Zod di batas API.
+- [ ] Perubahan status pesanan/pembayaran lewat `packages/core/src/state-machine.ts`.
+- [ ] Dokumen `docs/`, ADR, roadmap, dan "Yang belum ada" di `AGENTS.md` ikut diperbarui.
+- [ ] Tidak ada kredensial, token, atau data pribadi di diff.
+
+Review gagal = jangan commit. Perbaiki, jalankan ulang, baru commit. PR template juga meminta konfirmasi bahwa langkah ini sudah dilakukan.
 
 ## Definisi selesai
 
 Sebelum PR dianggap siap, centang checklist di template PR. Ringkasnya:
 
-- `bun run typecheck` dan `bun run build` lolos.
+- `bun run review` lolos sebelum commit, termasuk checklist manualnya.
 - Bila mengubah skema: `bun run db:generate`, commit file migrasi, `bun run db:migrate:local` berhasil.
 - Dokumentasi di `docs/` ikut diperbarui di commit yang sama.
 - Keputusan arsitektur baru dicatat sebagai ADR di `docs/decisions/`.

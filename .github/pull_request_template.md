@@ -6,6 +6,12 @@
 
 -
 
+## Review sebelum commit
+
+- [ ] `bun run review` dijalankan dan lolos
+- [ ] Diff dibaca ulang baris per baris; tidak ada file yang tidak sengaja ikut
+- [ ] Checklist manual dari `bun run review` sudah dipastikan
+
 ## Pengujian
 
 - [ ] `bun run typecheck`
