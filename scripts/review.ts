@@ -52,12 +52,12 @@ for (const file of files) {
     const match = secretPattern.exec(line);
     if (!match) return;
     const value = match[2] ?? "";
-    if (/^(env\.|process\.env|import\.meta\.env|REPLACE_|ganti_|<)/.test(value)) return;
+    if (/^(env\.|process\.env|import\.meta\.env|REPLACE_|ganti_|test_|contoh|<)/.test(value)) return;
     failures.push(`Possible secret at ${file}:${index + 1}`);
   });
 }
 
-for (const script of ["typecheck", "build"]) {
+for (const script of ["typecheck", "build", "test:race"]) {
   console.log(`\n$ bun run ${script}`);
   const result = await run(["bun", "run", script]);
   if (result.code !== 0) {

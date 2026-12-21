@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "@tokobase/db/schema";
 import {
@@ -97,7 +97,13 @@ export async function handlePaymentWebhook<Env>(
       .where(and(eq(paymentEvents.provider, adapter.id), eq(paymentEvents.eventId, event.eventId)))
       .get())!;
 
-  if (row.processedAt) return { status: "duplicate" };
+  // Claim the event first: only one delivery can process it, even if duplicates arrive together.
+  const [claimedEvent] = await db
+    .update(paymentEvents)
+    .set({ processedAt: new Date(), outcome: "processing" })
+    .where(and(eq(paymentEvents.id, row.id), isNull(paymentEvents.processedAt)))
+    .returning({ id: paymentEvents.id });
+  if (!claimedEvent) return { status: "duplicate" };
 
   const markProcessed = (outcome: string, paymentId?: string) =>
     db
@@ -126,7 +132,7 @@ export async function handlePaymentWebhook<Env>(
   // 4) Pengaman: jumlah yang dibayar harus sama dengan tagihan.
   if (event.status === "paid" && event.amount !== undefined && event.amount !== payment.amount) {
     await markProcessed("ignored:amount_mismatch", payment.id);
-    return { status: "ignored", reason: "amount_mismatch" }; // idealnya tampilkan peringatan di admin
+    return { status: "ignored", reason: "amount_mismatch" };
   }
 
   // 5) Event yang tidak valid untuk status sekarang (mis. "expired" datang setelah "paid") diabaikan.
@@ -135,26 +141,43 @@ export async function handlePaymentWebhook<Env>(
     return { status: "ignored", reason: "invalid_transition" };
   }
 
-  // 6) Terapkan perubahan dalam satu batch. D1 tidak punya transaksi interaktif,
-  //    jadi setiap UPDATE diberi guard status ("where status = ...") agar aman bila diulang.
   const now = new Date();
-  const statements = [
-    db
-      .update(payments)
-      .set({
-        status: event.status,
-        paidAt: event.status === "paid" ? now : payment.paidAt,
-        updatedAt: now,
-      })
-      .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status))),
-  ];
+
+  // Claim payment status before writing any side effect. The guard makes this safe
+  // even when two different events for the same payment arrive at once.
+  const [claimedPayment] = await db
+    .update(payments)
+    .set({
+      status: event.status,
+      paidAt: event.status === "paid" ? now : payment.paidAt,
+      updatedAt: now,
+    })
+    .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status)))
+    .returning({ id: payments.id });
+  if (!claimedPayment) {
+    await markProcessed(`ignored:${payment.status}->${event.status}`, payment.id);
+    return { status: "ignored", reason: "invalid_transition" };
+  }
+
+  type BatchItem = Parameters<Db["batch"]>[0][number];
+  const statements: BatchItem[] = [];
 
   if (event.status === "paid") {
+    const [claimedOrder] = await db
+      .update(orders)
+      .set({ status: "paid", updatedAt: now })
+      .where(and(eq(orders.id, payment.orderId), eq(orders.status, "awaiting_payment")))
+      .returning({ id: orders.id });
+    if (!claimedOrder) {
+      // The order was already settled elsewhere; undo our payment claim.
+      await db
+        .update(payments)
+        .set({ status: payment.status, paidAt: payment.paidAt, updatedAt: new Date() })
+        .where(and(eq(payments.id, payment.id), eq(payments.status, "paid")));
+      await markProcessed("ignored:order_not_awaiting_payment", payment.id);
+      return { status: "ignored", reason: "invalid_transition" };
+    }
     statements.push(
-      db
-        .update(orders)
-        .set({ status: "paid", updatedAt: now })
-        .where(and(eq(orders.id, payment.orderId), eq(orders.status, "awaiting_payment"))) as never,
       db.insert(orderEvents).values({
         id: crypto.randomUUID(),
         orderId: payment.orderId,
@@ -162,13 +185,13 @@ export async function handlePaymentWebhook<Env>(
         toStatus: "paid",
         actor: `webhook:${adapter.id}`,
         reason: event.type,
-      }) as never,
+        createdAt: now,
+      }) as BatchItem,
     );
   }
 
-  statements.push(markProcessed("applied", payment.id) as never);
-
-  await db.batch(statements as unknown as [(typeof statements)[0], ...(typeof statements)[number][]]);
+  statements.push(markProcessed("applied", payment.id) as BatchItem);
+  await db.batch(statements as [BatchItem, ...BatchItem[]]);
   return { status: "applied", paymentId: payment.id };
 }
 
@@ -249,15 +272,32 @@ export async function confirmPayment(
   }
 
   const now = new Date();
-  const statements = [
-    db
-      .update(payments)
-      .set({ status: "paid", paidAt: now, updatedAt: now })
-      .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status))),
-    db
+
+  // Claim both rows first. Only a caller that actually flipped a row writes side effects.
+  const [claimedOrder] = await db
+    .update(orders)
+    .set({ status: "paid", updatedAt: now })
+    .where(and(eq(orders.id, order.id), eq(orders.status, order.status)))
+    .returning({ id: orders.id });
+  if (!claimedOrder) {
+    throw new PaymentConfirmationError("invalid_transition", "Pesanan sudah berubah saat konfirmasi.");
+  }
+
+  const [claimedPayment] = await db
+    .update(payments)
+    .set({ status: "paid", paidAt: now, updatedAt: now })
+    .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status)))
+    .returning({ id: payments.id });
+  if (!claimedPayment) {
+    // Another writer (e.g. webhook) handled the payment; undo our order claim.
+    await db
       .update(orders)
-      .set({ status: "paid", updatedAt: now })
-      .where(and(eq(orders.id, order.id), eq(orders.status, order.status))),
+      .set({ status: "awaiting_payment", updatedAt: new Date() })
+      .where(and(eq(orders.id, order.id), eq(orders.status, "paid")));
+    throw new PaymentConfirmationError("invalid_transition", "Pembayaran sudah berubah saat konfirmasi.");
+  }
+
+  const statements = [
     db.insert(orderEvents).values({
       id: crypto.randomUUID(),
       orderId: order.id,
