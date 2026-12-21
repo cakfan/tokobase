@@ -140,6 +140,12 @@ th { font-size: 0.85rem; color: var(--fg-muted); }
 .variants { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .variants table input { width: 110px; }
 
+/* Pesanan */
+.order-detail { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.order-detail h3, .order-detail h4 { margin-bottom: 8px; }
+.timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.timeline li { padding: 8px 10px; background: var(--bg-subtle); border-radius: var(--tb-radius-sm); font-size: 0.9rem; }
+
 @media (prefers-color-scheme: dark) {
   .auth-card { box-shadow: none; }
 }

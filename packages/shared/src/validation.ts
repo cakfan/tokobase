@@ -62,3 +62,21 @@ export const manualPaymentConfirmSchema = z.object({
 });
 
 export type ManualPaymentConfirm = z.infer<typeof manualPaymentConfirmSchema>;
+
+// Status pesanan: samakan dengan ORDER_STATUSES di @tokobase/db/schema.
+export const orderStatusSchema = z.enum([
+  "awaiting_payment",
+  "paid",
+  "processing",
+  "shipped",
+  "completed",
+  "cancelled",
+  "refunded",
+]);
+
+export const orderStatusUpdateSchema = z.object({
+  status: orderStatusSchema,
+  reason: z.string().max(500).optional(),
+});
+
+export type OrderStatusUpdate = z.infer<typeof orderStatusUpdateSchema>;

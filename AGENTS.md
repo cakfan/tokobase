@@ -72,7 +72,7 @@ Sebuah perubahan dianggap selesai bila:
 
 ## Yang belum ada (jangan berpura-pura sudah ada)
 
-Gateway pembayaran lain, sistem tema, setup wizard. Autentikasi admin ada di `docs/authentication.md`, CRUD produk/varian di `docs/catalog.md`, checkout + reservasi stok di `docs/checkout.md`, adapter `manual` + konfirmasi admin di `docs/payments.md`, cron kedaluwarsa di `docs/cron.md`, dan storefront di `docs/storefront.md`. Lihat `docs/roadmap.md` untuk urutan pengerjaan dan perbarui daftar itu saat menyelesaikan item.
+Gateway pembayaran lain, sistem tema, setup wizard. Autentikasi admin ada di `docs/authentication.md`, CRUD produk/varian di `docs/catalog.md`, checkout + reservasi stok di `docs/checkout.md`, adapter `manual` + konfirmasi admin di `docs/payments.md`, cron kedaluwarsa di `docs/cron.md`, storefront di `docs/storefront.md`, dan pesanan admin di `docs/orders.md`. Lihat `docs/roadmap.md` untuk urutan pengerjaan dan perbarui daftar itu saat menyelesaikan item.
 
 ## Bila ragu
 

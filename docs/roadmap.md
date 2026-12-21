@@ -17,6 +17,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Adapter pembayaran `manual` + endpoint konfirmasi admin (ADR 0009, `docs/payments.md`)
 - [x] Cron kedaluwarsa: batalkan pesanan dan lepas stok (ADR 0010, `docs/cron.md`)
 - [x] Storefront: katalog, detail produk, keranjang, checkout (ADR 0011, `docs/storefront.md`)
+- [x] Admin: daftar/detail pesanan dan ubah status lewat state machine (`docs/orders.md`)
 
 ## Berikutnya (urutan disarankan)
 
@@ -26,7 +27,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 4. [x] Adapter pembayaran `manual` + endpoint konfirmasi admin — selesai, lihat bagian Selesai
 5. [x] Cron kedaluwarsa: batalkan pesanan, lepas stok — selesai, lihat bagian Selesai
 6. [x] Storefront: katalog, detail produk, keranjang, checkout — selesai, lihat bagian Selesai
-7. [ ] Admin: daftar dan detail pesanan, ubah status lewat state machine
+7. [x] Admin: daftar dan detail pesanan, ubah status lewat state machine — selesai, lihat bagian Selesai
 8. [ ] Adapter doit.id (atau gateway lain)
 9. [ ] Ongkos kirim (adapter), notifikasi email
 10. [ ] Setup wizard dan tombol Deploy to Cloudflare
