@@ -52,6 +52,7 @@ Satu aplikasi saja: `bun run --filter @tokobase/api dev`.
 
 ## Konvensi
 
+- **Sebelum commit, jalankan `bun run review`** dan baca ulang diff yang dibuat/diubah. Skrip `scripts/review.ts` memeriksa whitespace, rahasia, typecheck, dan build; checklist manualnya tetap wajib dipastikan. Lihat `docs/workflow.md`.
 - **Package manager: Bun.** Pakai `bun install` dan `bun run <skrip>`, jangan pnpm atau npm. Commit `bun.lock`. Untuk binari seperti Wrangler gunakan `bunx`.
 - Kode, nama variabel, dan pesan commit dalam **bahasa Inggris**. Dokumentasi dan teks UI dalam **bahasa Indonesia** (lihat ADR 0001 bagian bahasa).
 - TypeScript strict. Hindari `any`; bila terpaksa, beri komentar alasan.
