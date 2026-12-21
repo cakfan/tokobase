@@ -21,6 +21,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Adapter doit.id (API native + webhook bertanda tangan) (ADR 0012, `docs/payments.md`)
 - [x] Ongkos kirim (adapter) dan notifikasi email (ADR 0014, `docs/shipping-email.md`)
 - [x] Setup wizard dan tombol Deploy to Cloudflare (ADR 0015, `docs/setup.md`)
+- [x] Sistem tema (sections + blocks) dan editor layout (ADR 0016, `docs/theming.md`)
 
 ## Berikutnya (urutan disarankan)
 
@@ -34,7 +35,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 8. [x] Adapter doit.id (atau gateway lain) — selesai, lihat bagian Selesai
 9. [x] Ongkos kirim (adapter), notifikasi email — selesai, lihat bagian Selesai
 10. [x] Setup wizard dan tombol Deploy to Cloudflare — selesai, lihat bagian Selesai
-11. [ ] Sistem tema (sections + blocks) dan editor layout
+11. [x] Sistem tema (sections + blocks) dan editor layout — selesai, lihat bagian Selesai
 12. [ ] Hooks/event untuk plugin
 
 ## Pertanyaan terbuka

@@ -3,8 +3,9 @@ import { authClient, type SessionUser } from "../auth-client";
 import { ProductsPanel } from "./ProductsPanel";
 import { PaymentsPanel } from "./PaymentsPanel";
 import { OrdersPanel } from "./OrdersPanel";
+import { ThemeEditor } from "./ThemeEditor";
 
-type Tab = "ringkasan" | "produk" | "pesanan" | "pembayaran" | "pengguna" | "keamanan";
+type Tab = "ringkasan" | "produk" | "pesanan" | "pembayaran" | "tema" | "pengguna" | "keamanan";
 
 type AdminUser = {
   id: string;
@@ -47,6 +48,9 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         <button type="button" className={tab === "pembayaran" ? "active" : ""} onClick={() => setTab("pembayaran")}>
           Pembayaran
         </button>
+        <button type="button" className={tab === "tema" ? "active" : ""} onClick={() => setTab("tema")}>
+          Tema
+        </button>
         <button type="button" className={tab === "pengguna" ? "active" : ""} onClick={() => setTab("pengguna")}>
           Pengguna
         </button>
@@ -68,6 +72,7 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         {tab === "produk" && <ProductsPanel />}
         {tab === "pesanan" && <OrdersPanel />}
         {tab === "pembayaran" && <PaymentsPanel />}
+        {tab === "tema" && <ThemeEditor />}
         {tab === "pengguna" && <UsersPanel />}
         {tab === "keamanan" && <SecurityPanel initialEnabled={user.twoFactorEnabled === true} />}
       </main>

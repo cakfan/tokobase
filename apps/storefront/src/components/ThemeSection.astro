@@ -1,0 +1,80 @@
+---
+import type { ThemeBlock, ThemeSection } from "@tokobase/shared";
+import ProductCard from "./ProductCard.astro";
+import { mediaUrl } from "../lib/api";
+import type { Product } from "../lib/types";
+
+interface Props {
+  section: ThemeSection;
+  products: Product[];
+}
+
+const { section, products } = Astro.props;
+
+function field(block: ThemeBlock, key: string): string {
+  const value = block.props[key];
+  return typeof value === "string" ? value : "";
+}
+
+const limit = typeof section.settings.limit === "number" ? Math.max(1, section.settings.limit) : 4;
+const imageKey = typeof section.settings.imageKey === "string" ? section.settings.imageKey : "";
+const align = section.settings.align === "center" ? "center" : "left";
+const title = typeof section.settings.title === "string" ? section.settings.title : "";
+---
+
+{section.type === "hero" && (
+  <section class="theme-hero" style={`text-align:${align}`}>
+    {imageKey && <img class="theme-hero-image" src={mediaUrl(imageKey)} alt="" />}
+    <div class="theme-hero-body">
+      {section.blocks.map((block) => (
+        <>
+          {block.type === "heading" && <h1>{field(block, "text")}</h1>}
+          {block.type === "text" && <p>{field(block, "text")}</p>}
+          {block.type === "button" && (
+            <a class="button" href={field(block, "href") || "#"}>{field(block, "label") || "Lihat"}</a>
+          )}
+        </>
+      ))}
+    </div>
+  </section>
+)}
+
+{section.type === "featured_products" && (
+  <section class="theme-section" id="katalog">
+    {title && <h2>{title}</h2>}
+    {section.blocks.map((block) => (
+      <>
+        {block.type === "heading" && <h2>{field(block, "text")}</h2>}
+        {block.type === "text" && <p class="muted">{field(block, "text")}</p>}
+      </>
+    ))}
+    <div class="grid">
+      {products.slice(0, limit).map((product) => <ProductCard product={product} />)}
+    </div>
+  </section>
+)}
+
+{section.type === "rich_text" && (
+  <section class="theme-section">
+    {section.blocks.map((block) => (
+      <>
+        {block.type === "heading" && <h2>{field(block, "text")}</h2>}
+        {block.type === "text" && <p>{field(block, "text")}</p>}
+      </>
+    ))}
+  </section>
+)}
+
+{section.type === "cta" && (
+  <section class="theme-section theme-cta" style={`text-align:${align}`}>
+    {section.blocks.map((block) => (
+      <>
+        {block.type === "heading" && <h2>{field(block, "text")}</h2>}
+        {block.type === "text" && <p>{field(block, "text")}</p>}
+        {block.type === "button" && (
+          <a class="button" href={field(block, "href") || "#"}>{field(block, "label") || "Hubungi kami"}</a>
+        )}
+      </>
+    ))}
+  </section>
+)}

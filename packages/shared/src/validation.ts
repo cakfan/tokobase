@@ -98,3 +98,32 @@ export const storeSettingsSchema = z.object({
 });
 
 export type StoreSettingsInput = z.infer<typeof storeSettingsSchema>;
+
+// Tema storefront: daftar section berurutan, tiap section punya blok konten.
+export const themeBlockTypeSchema = z.enum(["heading", "text", "button", "product"]);
+
+export type ThemeBlockType = z.infer<typeof themeBlockTypeSchema>;
+export type ThemeSectionType = z.infer<typeof themeSectionTypeSchema>;
+
+export const themeBlockSchema = z.object({
+  id: z.string().min(1),
+  type: themeBlockTypeSchema,
+  props: z.record(z.unknown()).default({}),
+});
+
+export const themeSectionTypeSchema = z.enum(["hero", "featured_products", "rich_text", "cta"]);
+
+export const themeSectionSchema = z.object({
+  id: z.string().min(1),
+  type: themeSectionTypeSchema,
+  settings: z.record(z.unknown()).default({}),
+  blocks: z.array(themeBlockSchema).default([]),
+});
+
+export const themeSchema = z.object({
+  sections: z.array(themeSectionSchema).max(50),
+});
+
+export type Theme = z.infer<typeof themeSchema>;
+export type ThemeSection = z.infer<typeof themeSectionSchema>;
+export type ThemeBlock = z.infer<typeof themeBlockSchema>;
