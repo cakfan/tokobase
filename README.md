@@ -6,7 +6,13 @@
 
 ## Status
 
-Tahap fondasi. Sudah ada: skema database, state machine pesanan/pembayaran, kontrak adapter pembayaran, handler webhook idempoten, dan kerangka tiga aplikasi. Belum ada fitur untuk pengguna akhir. Lihat [docs/roadmap.md](docs/roadmap.md).
+Fondasi sudah lengkap: autentikasi admin, CRUD produk/varian + upload gambar, checkout dengan reservasi stok, adapter pembayaran manual dan doit.id, cron kedaluwarsa, storefront, kelola pesanan, ongkos kirim, notifikasi email, dan setup wizard. Lihat [docs/roadmap.md](docs/roadmap.md) untuk status tiap item.
+
+## Deploy
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cakfan/tokobase)
+
+Tombol di atas menyiapkan repositori di akun Cloudflare Anda. **Catatan:** Tokobase adalah monorepo dengan tiga Worker; fitur *Deploy to Cloudflare* [belum mendukung monorepo penuh](https://developers.cloudflare.com/workers/platform/deploy-button/), jadi sampai ada template per-aplikasi, gunakan `bun run deploy` setelah membuat D1/R2 dan mengisi rahasia — langkahnya di [docs/deployment.md](docs/deployment.md).
 
 ## Struktur
 

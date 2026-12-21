@@ -266,3 +266,15 @@ export const accountRelations = relations(account, ({ one }) => ({
 export const twoFactorRelations = relations(twoFactor, ({ one }) => ({
   user: one(user, { fields: [twoFactor.userId], references: [user.id] }),
 }));
+
+// Pengaturan toko: satu baris dengan id tetap "store". Rahasia tetap di env/secret.
+export const storeSettings = sqliteTable("store_settings", {
+  id: text("id").primaryKey(),
+  storeName: text("store_name").notNull(),
+  currency: text("currency").notNull().default("IDR"),
+  paymentProvider: text("payment_provider").notNull().default("manual"),
+  setupCompletedAt: ts("setup_completed_at"),
+  metadata: text("metadata", { mode: "json" }).$type<Record<string, unknown>>(),
+  createdAt: ts("created_at").notNull().default(nowSql),
+  updatedAt: ts("updated_at").notNull().default(nowSql).$onUpdate(() => new Date()),
+});

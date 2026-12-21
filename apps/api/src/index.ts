@@ -8,6 +8,7 @@ import { authStatus } from "./routes/auth-status";
 import { products } from "./routes/products";
 import { media } from "./routes/media";
 import { checkout } from "./routes/checkout";
+import { setup } from "./routes/setup";
 import { webhooks } from "./routes/webhooks";
 import { expireStaleOrders } from "@tokobase/core/expiry";
 
@@ -45,6 +46,7 @@ app.all("/api/auth/*", async (c) => {
 });
 
 app.route("/api/media", media);
+app.route("/api/v1/setup", setup);
 app.route("/api/v1/auth", authStatus);
 app.route("/api/v1/products", products);
 app.route("/api/v1/checkout", checkout);

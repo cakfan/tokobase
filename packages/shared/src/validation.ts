@@ -88,3 +88,13 @@ export const orderStatusUpdateSchema = z.object({
 });
 
 export type OrderStatusUpdate = z.infer<typeof orderStatusUpdateSchema>;
+
+// Pengaturan toko dari setup wizard.
+export const storeSettingsSchema = z.object({
+  storeName: z.string().min(1).max(120),
+  currency: z.string().min(3).max(3).default("IDR"),
+  paymentProvider: z.string().min(1).max(50).default("manual"),
+  metadata: z.record(z.unknown()).optional(),
+});
+
+export type StoreSettingsInput = z.infer<typeof storeSettingsSchema>;

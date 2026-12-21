@@ -140,6 +140,12 @@ th { font-size: 0.85rem; color: var(--fg-muted); }
 .variants { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .variants table input { width: 110px; }
 
+/* Setup wizard */
+.wizard { width: min(100%, 520px); }
+.wizard-steps { display: grid; gap: 6px; margin: 20px 0; padding-left: 20px; color: var(--fg-muted); }
+.wizard-steps li.active { color: var(--primary); font-weight: 700; }
+.wizard-steps li.done { color: var(--tb-success); }
+
 /* Pesanan */
 .order-detail { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
 .order-detail h3, .order-detail h4 { margin-bottom: 8px; }

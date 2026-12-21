@@ -20,6 +20,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Admin: daftar/detail pesanan dan ubah status lewat state machine (`docs/orders.md`)
 - [x] Adapter doit.id (API native + webhook bertanda tangan) (ADR 0012, `docs/payments.md`)
 - [x] Ongkos kirim (adapter) dan notifikasi email (ADR 0014, `docs/shipping-email.md`)
+- [x] Setup wizard dan tombol Deploy to Cloudflare (ADR 0015, `docs/setup.md`)
 
 ## Berikutnya (urutan disarankan)
 
@@ -32,7 +33,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 7. [x] Admin: daftar dan detail pesanan, ubah status lewat state machine — selesai, lihat bagian Selesai
 8. [x] Adapter doit.id (atau gateway lain) — selesai, lihat bagian Selesai
 9. [x] Ongkos kirim (adapter), notifikasi email — selesai, lihat bagian Selesai
-10. [ ] Setup wizard dan tombol Deploy to Cloudflare
+10. [x] Setup wizard dan tombol Deploy to Cloudflare — selesai, lihat bagian Selesai
 11. [ ] Sistem tema (sections + blocks) dan editor layout
 12. [ ] Hooks/event untuk plugin
 

@@ -36,6 +36,8 @@ export type CheckoutResponse = {
   };
 };
 
+export type StoreInfo = { name: string; currency: string };
+
 export type CartLine = {
   variantId: string;
   productSlug: string;

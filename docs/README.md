@@ -13,6 +13,7 @@
 | [payments.md](payments.md) | Adapter pembayaran, state machine, webhook |
 | [orders.md](orders.md) | Daftar/detail pesanan dan perubahan status di admin |
 | [shipping-email.md](shipping-email.md) | Ongkos kirim dan notifikasi email |
+| [setup.md](setup.md) | Setup wizard dan pengaturan toko |
 | [brand-guideline.md](brand-guideline.md) | Identitas merek: logo, warna, tipografi, suara |
 | [theming.md](theming.md) | Rencana sistem tema (sections + blocks) |
 | [deployment.md](deployment.md) | Deploy ke Cloudflare dan konfigurasi binding |

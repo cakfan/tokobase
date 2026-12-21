@@ -5,6 +5,7 @@ import { adminProducts } from "./admin-products";
 import { adminMedia } from "./admin-media";
 import { adminPayments } from "./admin-payments";
 import { adminOrders } from "./admin-orders";
+import { adminSettings } from "./admin-settings";
 
 type Variables = { session: AuthSession };
 
@@ -22,6 +23,7 @@ admin.route("/products", adminProducts);
 admin.route("/media", adminMedia);
 admin.route("/payments", adminPayments);
 admin.route("/orders", adminOrders);
+admin.route("/settings", adminSettings);
 
 admin.get("/me", (c) => {
   const { user } = c.get("session");
