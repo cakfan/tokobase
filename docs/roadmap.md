@@ -18,6 +18,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Cron kedaluwarsa: batalkan pesanan dan lepas stok (ADR 0010, `docs/cron.md`)
 - [x] Storefront: katalog, detail produk, keranjang, checkout (ADR 0011, `docs/storefront.md`)
 - [x] Admin: daftar/detail pesanan dan ubah status lewat state machine (`docs/orders.md`)
+- [x] Adapter doit.id (API native + webhook bertanda tangan) (ADR 0012, `docs/payments.md`)
 
 ## Berikutnya (urutan disarankan)
 
@@ -28,7 +29,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 5. [x] Cron kedaluwarsa: batalkan pesanan, lepas stok — selesai, lihat bagian Selesai
 6. [x] Storefront: katalog, detail produk, keranjang, checkout — selesai, lihat bagian Selesai
 7. [x] Admin: daftar dan detail pesanan, ubah status lewat state machine — selesai, lihat bagian Selesai
-8. [ ] Adapter doit.id (atau gateway lain)
+8. [x] Adapter doit.id (atau gateway lain) — selesai, lihat bagian Selesai
 9. [ ] Ongkos kirim (adapter), notifikasi email
 10. [ ] Setup wizard dan tombol Deploy to Cloudflare
 11. [ ] Sistem tema (sections + blocks) dan editor layout

@@ -81,7 +81,32 @@ Aturan yang diterapkan `confirmPayment` di `packages/core/src/payments.ts`:
 
 UI admin: tab **Pembayaran**. Lihat [ADR 0009](decisions/0009-pembayaran-manual.md).
 
+## Adapter `doit` (sudah tersedia, butuh kredensial)
+
+Adapter di `apps/api/src/payments/doit.ts`, terdaftar sebagai provider `doit`. Memakai API native doit.id ([dokumentasi](https://doit.id/docs/)) — bukan mode kompat Duitku/Xendit. Kredensial: `DOIT_API_KEY` dan `DOIT_WEBHOOK_SECRET` lewat `wrangler secret put` (atau `.dev.vars`). Tidak ada kredensial di repo.
+
+Saat checkout, adapter membuat tagihan ke `POST https://pay.doit.id/v1/payments` dengan header `Authorization: Bearer <key>` dan `Idempotency-Key: <paymentId>`. Field yang dikirim: `amount` (total barang), `rail` (`qris`, `va`, atau `any` bila metode tidak dikenal), `va_bank` untuk VA, `reference` = nomor pesanan, `expires_in`, `customer`, dan `return_url`.
+
+Respons memberi `hosted_url`, `qr_content`, `va_number`, `fee_amount`, dan `total_amount`. Karena biaya VA bisa dibebankan ke pembeli, `payments.amount` memakai **`amount`** (tagihan), sedangkan instruksi menampilkan `total_amount` yang harus dibayar. Penjelasan ini penting agar pemeriksaan jumlah di webhook tidak salah.
+
+Metode yang dikenal di storefront: `qris`, `va_bni` → `bnia`, `va_bmri` → `bmri`. Metode lain jatuh ke `rail: "any"` dan pembeli memilih di halaman bayar hosted.
+
+### Webhook
+
+URL: `POST /api/v1/webhooks/doit` (daftar di portal doit.id → Developer). Header `PayBridge-Signature: t=<unix>,v1=<hex>` diverifikasi dengan HMAC-SHA256 atas `t + "." + rawBody` menggunakan `DOIT_WEBHOOK_SECRET` (Web Crypto di Worker). Signature salah ditolak 401.
+
+| Event doit.id | Status internal |
+|---|---|
+| `payment.paid` | `paid` |
+| `payment.expired` | `expired` |
+| `refund.succeeded` | `refunded` |
+| `webhook.test`, `invoice.created`, `payment.proof_uploaded`, `refund.failed`, lainnya | diabaikan (tetap dicatat, tidak mengubah status) |
+
+Event dideduplikasi oleh `payment_events` (unique `provider + event_id`). Handler membalas 200 setelah event tercatat. Lihat [ADR 0012](decisions/0012-adapter-doit.md).
+
+**Catatan penting:** doit.id bisa mengirim `payment.paid` **setelah** `payment.expired` untuk pembayaran yang terlambat (flag `bayar_telat`). State machine internal tidak mengizinkan `expired → paid`; event seperti ini akan diabaikan dengan alasan `invalid_transition` dan perlu keputusan manual (penuhi pesanan atau refund).
+
 ## Yang masih harus dibuat
 
-- Adapter doit.id. Cek ulang harga, fitur, dan dokumentasi API di situs mereka sebelum membangun. Catatan saat riset: platform masih baru, bukan pemegang izin PJP sendiri (menggunakan mitra berlisensi BI), dan metode yang tampil hanya VA, QRIS, dan transfer bank.
-- Peringatan di admin untuk event webhook dengan `amount_mismatch`.
+- Peringatan di admin untuk event webhook dengan `amount_mismatch` dan `invalid_transition`.
+- Adapter gateway lain (Midtrans/Xendit) bila diperlukan; satu file adapter baru di `apps/api/src/payments/`.
