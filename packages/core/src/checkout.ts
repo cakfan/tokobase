@@ -3,13 +3,19 @@ import type { DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "@tokobase/db/schema";
 import { orderEvents, orderItems, orders, payments, productVariants } from "@tokobase/db/schema";
 import { assertRupiah, type CheckoutInput } from "@tokobase/shared";
+import type { ShippingQuote } from "./shipping";
 
 type Db = DrizzleD1Database<typeof schema>;
 type VariantRow = typeof productVariants.$inferSelect;
 
 export class CheckoutError extends Error {
   constructor(
-    public readonly code: "variant_not_found" | "out_of_stock" | "payment_failed" | "internal_error",
+    public readonly code:
+      | "variant_not_found"
+      | "out_of_stock"
+      | "shipping_failed"
+      | "payment_failed"
+      | "internal_error",
     message: string,
   ) {
     super(message);
@@ -39,6 +45,11 @@ export interface CheckoutOptions {
   expiresInMinutes?: number;
   returnUrl?: string;
   preparePayment?: (input: CheckoutPaymentInput) => Promise<CheckoutPaymentDetails>;
+  quoteShipping?: (input: {
+    subtotal: number;
+    items: CheckoutInput["items"];
+    destination: CheckoutInput["shippingAddress"] | null;
+  }) => Promise<ShippingQuote>;
 }
 
 export interface CheckoutResult {
@@ -52,6 +63,8 @@ export interface CheckoutResult {
   expiresAt: Date;
   paymentId: string;
   paymentStatus: "pending";
+  customerEmail: string;
+  shipping: ShippingQuote;
   payment: {
     id: string;
     amount: number; // jumlah tepat yang harus dibayar (bisa termasuk kode unik)
@@ -114,7 +127,24 @@ export async function createCheckout(
   }
 
   const subtotal = aggregated.reduce((sum, item) => sum + item.variant.price * item.quantity, 0);
-  const shippingCost = 0; // adapter ongkos kirim belum ada (roadmap item 9)
+
+  let shipping: ShippingQuote = { cost: 0, label: "tanpa ongkos kirim" };
+  if (options.quoteShipping) {
+    try {
+      shipping = await options.quoteShipping({
+        subtotal,
+        items: input.items,
+        destination: input.shippingAddress ?? null,
+      });
+      shipping.cost = assertRupiah(shipping.cost);
+    } catch (err) {
+      throw new CheckoutError(
+        "shipping_failed",
+        err instanceof Error ? err.message : "Gagal menghitung ongkos kirim.",
+      );
+    }
+  }
+  const shippingCost = shipping.cost;
   const discountTotal = 0; // kupon belum ada
   const total = subtotal + shippingCost - discountTotal;
 
@@ -183,6 +213,7 @@ export async function createCheckout(
       status: "awaiting_payment",
       customerEmail: input.email,
       customerPhone: input.phone ?? null,
+      shippingAddress: input.shippingAddress ?? null,
       subtotal,
       shippingCost,
       discountTotal,
@@ -247,6 +278,8 @@ export async function createCheckout(
     expiresAt,
     paymentId,
     paymentStatus: "pending",
+    customerEmail: input.email,
+    shipping,
     payment: {
       id: paymentId,
       amount: payableAmount,

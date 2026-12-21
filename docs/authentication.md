@@ -50,7 +50,7 @@ Di produksi, arahkan `ADMIN_ORIGINS` ke domain admin toko dan set `BETTER_AUTH_U
 
 ## Pengiriman email
 
-Belum ada penyedia email. Fungsi `sendResetPassword` saat ini hanya mencetak tautan reset ke log Worker (`console.info`) dan ditandai TODO di kode. Ini **tidak boleh diandalkan di produksi**: tautan reset mengandung token dan tidak boleh muncul di log publik. Sebelum deploy produksi, pasang adapter email dan kirim tautan lewat email.
+`sendResetPassword` sekarang memakai adapter email yang sama dengan notifikasi lain ([shipping-email.md](shipping-email.md)). Secara default adapter `console` hanya mencetak email ke log Worker — itu **tidak boleh diandalkan di produksi** karena tautan reset mengandung token. Set `EMAIL_PROVIDER=resend` + `RESEND_API_KEY` + `EMAIL_FROM` sebelum deploy.
 
 ## Skema dan migrasi
 

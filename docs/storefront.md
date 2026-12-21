@@ -29,7 +29,7 @@ Formulir di `/keranjang` mengirim:
 }
 ```
 
-ke `POST /api/v1/checkout`. Detail alur dan aturan stok ada di [checkout.md](checkout.md). Setelah berhasil, keranjang dikosongkan dan struk menampilkan nomor pesanan, jumlah transfer, batas bayar, serta instruksi rekening/kode unik dari adapter [pembayaran manual](payments.md).
+ke `POST /api/v1/checkout`. Formulir juga mengirim `shippingAddress.city` (opsional) dan `paymentMethod` sesuai pilihan. Detail alur dan aturan stok ada di [checkout.md](checkout.md). Setelah berhasil, keranjang dikosongkan dan struk menampilkan nomor pesanan, subtotal, ongkos kirim, jumlah transfer, batas bayar, serta instruksi rekening/kode unik atau tautan halaman bayar. Ongkos kirim dan email dijelaskan di [shipping-email.md](shipping-email.md).
 
 ## Konfigurasi
 

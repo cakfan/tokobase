@@ -72,6 +72,7 @@ export async function handlePaymentWebhook<Env>(
   adapter: PaymentAdapter<Env>,
   request: Request,
   env: Env,
+  options: PaymentEventOptions = {},
 ): Promise<WebhookResult> {
   // 1) Verifikasi signature. Gagal => lempar error, route mengembalikan 401/400.
   const event = await adapter.parseWebhook(request, env);
@@ -192,6 +193,13 @@ export async function handlePaymentWebhook<Env>(
 
   statements.push(markProcessed("applied", payment.id) as BatchItem);
   await db.batch(statements as [BatchItem, ...BatchItem[]]);
+  if (event.status === "paid" && options.notifyPaid) {
+    try {
+      await options.notifyPaid({ paymentId: payment.id, orderId: payment.orderId, amount: payment.amount });
+    } catch (err) {
+      console.error("webhook notification failed", err);
+    }
+  }
   return { status: "applied", paymentId: payment.id };
 }
 
@@ -228,12 +236,24 @@ export interface PaymentConfirmationResult {
   status: "paid";
 }
 
+export interface PaidNotificationInput {
+  paymentId: string;
+  orderId: string;
+  amount: number;
+}
+
+export interface PaymentEventOptions {
+  /** Dipanggil setelah status paid benar-benar terklaim. Core tidak tahu soal email. */
+  notifyPaid?: (input: PaidNotificationInput) => Promise<void>;
+}
+
 export async function confirmPayment(
   db: Db,
   paymentId: string,
   amount: number,
   actor: string,
   note?: string,
+  options: PaymentEventOptions = {},
 ): Promise<PaymentConfirmationResult> {
   const payment = await db.select().from(payments).where(eq(payments.id, paymentId)).get();
   if (!payment) throw new PaymentConfirmationError("not_found", "Pembayaran tidak ditemukan.");
@@ -319,5 +339,12 @@ export async function confirmPayment(
   ];
 
   await db.batch(statements as unknown as [(typeof statements)[0], ...(typeof statements)[0][]]);
+  if (options.notifyPaid) {
+    try {
+      await options.notifyPaid({ paymentId: payment.id, orderId: order.id, amount });
+    } catch (err) {
+      console.error("payment notification failed", err);
+    }
+  }
   return { paymentId: payment.id, orderId: order.id, amount, status: "paid" };
 }

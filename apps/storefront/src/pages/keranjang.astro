@@ -22,6 +22,10 @@ import StoreLayout from "../layouts/StoreLayout.astro";
       <input type="tel" name="phone" autocomplete="tel" />
     </label>
     <label>
+      Kota tujuan (opsional)
+      <input name="city" placeholder="mis. Jakarta Selatan" />
+    </label>
+    <label>
       Metode pembayaran
       <select name="payment">
         <option value="manual|bank_transfer">Transfer bank manual</option>
@@ -158,6 +162,7 @@ import StoreLayout from "../layouts/StoreLayout.astro";
           phone: String(data.get("phone") ?? "") || undefined,
           paymentProvider,
           paymentMethod: paymentMethod || undefined,
+          shippingAddress: String(data.get("city") ?? "") ? { city: String(data.get("city")) } : undefined,
           items: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
         }),
       });
@@ -166,6 +171,8 @@ import StoreLayout from "../layouts/StoreLayout.astro";
 
       receiptDetails.replaceChildren();
       addRow(receiptDetails, "Nomor pesanan", payload.orderNumber);
+      addRow(receiptDetails, "Subtotal", formatRupiah(payload.subtotal));
+      addRow(receiptDetails, `Ongkos kirim (${payload.shipping.label})`, formatRupiah(payload.shipping.cost));
       addRow(receiptDetails, "Jumlah transfer", formatRupiah(payload.payment.amount));
       addRow(receiptDetails, "Batas bayar", new Date(payload.expiresAt).toLocaleString("id-ID"));
       for (const [key, value] of Object.entries(payload.payment.instructions ?? {})) {

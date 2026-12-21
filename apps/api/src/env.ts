@@ -17,6 +17,14 @@ export interface Env {
   MANUAL_BANK_NAME?: string;
   MANUAL_ACCOUNT_NUMBER?: string;
   MANUAL_ACCOUNT_HOLDER?: string;
+
+  // Ongkos kirim tetap (rupiah) dan batas subtotal untuk gratis ongkir.
+  SHIPPING_FLAT_RATE?: string;
+  SHIPPING_FREE_THRESHOLD?: string;
+  // Notifikasi email: "console" (default lokal) atau "resend".
+  EMAIL_PROVIDER?: string;
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
   // Kredensial doit.id (diisi lewat `wrangler secret put` / .dev.vars):
   DOIT_API_KEY?: string;
   DOIT_WEBHOOK_SECRET?: string;
