@@ -45,7 +45,13 @@ Beri tag ringan (`v0.1.0`, `v0.2.0`, ...) pada titik yang sudah bisa dipakai, la
 
 ## Pengamanan cabang
 
-Disarankan di pengaturan GitHub repo: *require pull request* dan *require status checks* (`typecheck + build`) untuk `main`, serta nonaktifkan force push. Pengaturan ini tidak bisa diwakilkan oleh file di repo; lakukan sekali lewat GitHub UI atau `gh api` setelah repo publik/tersedia.
+Sudah aktif untuk `main` (diterapkan lewat `gh api`, bukan lewat file repo):
+
+- wajib pull request sebelum merge, dengan jumlah approval minimal 0 (cocok untuk satu pengelola);
+- wajib status check `typecheck + build` hijau dan branch harus up-to-date dengan `main` (`strict`);
+- berlaku juga untuk admin; force push dan penghapusan branch dinonaktifkan.
+
+Konsekuensinya, setiap perubahan di `main` — termasuk oleh pemilik toko — harus lewat branch dan PR. Aturan ini hanya bisa diubah lewat GitHub UI atau `gh api`; file di repo tidak bisa mengaturnya.
 
 ## Push pertama
 
