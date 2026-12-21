@@ -8,5 +8,7 @@ STOREFRONT_ORIGINS=http://localhost:4321
 MANUAL_BANK_NAME=BCA
 MANUAL_ACCOUNT_NUMBER=1234567890
 MANUAL_ACCOUNT_HOLDER=Tokobase Contoh
+# doit.id: API key (pb_test_... di sandbox) dan signing secret dari portal → Developer
+# Webhook URL: https://<domain-api>/api/v1/webhooks/doit
 # DOIT_API_KEY=
 # DOIT_WEBHOOK_SECRET=

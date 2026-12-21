@@ -40,7 +40,8 @@ export interface NormalizedPaymentEvent {
   eventId: string; // unik per event di sisi provider (dipakai untuk idempotensi)
   providerRef: string;
   type: string; // nama event asli provider, untuk audit
-  status: PaymentStatus; // sudah dipetakan ke status internal
+  /** null = event diterima & dicatat, tetapi tidak mengubah status apa pun. */
+  status: PaymentStatus | null;
   amount?: number; // jumlah yang diterima, bila provider mengirimkannya
   raw: unknown;
 }
@@ -103,6 +104,12 @@ export async function handlePaymentWebhook<Env>(
       .update(paymentEvents)
       .set({ processedAt: new Date(), outcome, paymentId: paymentId ?? null })
       .where(eq(paymentEvents.id, row.id));
+
+  // Event seperti webhook.test atau proof_uploaded hanya dicatat, tidak mengubah status.
+  if (event.status === null) {
+    await markProcessed(`ignored:${event.type}`);
+    return { status: "ignored", reason: event.type };
+  }
 
   // 3) Cari pembayaran.
   const payment = await db

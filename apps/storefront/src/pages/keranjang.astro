@@ -23,8 +23,11 @@ import StoreLayout from "../layouts/StoreLayout.astro";
     </label>
     <label>
       Metode pembayaran
-      <select name="paymentProvider">
-        <option value="manual">Transfer bank manual</option>
+      <select name="payment">
+        <option value="manual|bank_transfer">Transfer bank manual</option>
+        <option value="doit|qris">doit.id — QRIS</option>
+        <option value="doit|va_bni">doit.id — VA BNI</option>
+        <option value="doit|va_bmri">doit.id — VA Mandiri</option>
       </select>
     </label>
     <button type="submit" class="primary">Checkout</button>
@@ -145,6 +148,7 @@ import StoreLayout from "../layouts/StoreLayout.astro";
 
     const data = new FormData(form);
     const lines = readCart();
+    const [paymentProvider, paymentMethod] = String(data.get("payment") ?? "manual|").split("|");
     try {
       const response = await fetch(`${API_URL}/api/v1/checkout`, {
         method: "POST",
@@ -152,7 +156,8 @@ import StoreLayout from "../layouts/StoreLayout.astro";
         body: JSON.stringify({
           email: String(data.get("email") ?? ""),
           phone: String(data.get("phone") ?? "") || undefined,
-          paymentProvider: String(data.get("paymentProvider") ?? "manual"),
+          paymentProvider,
+          paymentMethod: paymentMethod || undefined,
           items: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
         }),
       });
@@ -171,8 +176,25 @@ import StoreLayout from "../layouts/StoreLayout.astro";
           uniqueCode: "Kode unik",
           amountLabel: "Jumlah",
           note: "Catatan",
+          rail: "Rel pembayaran",
+          qrContent: "Kode QR",
+          vaNumber: "Nomor VA",
+          vaBank: "Bank VA",
+          hostedUrl: "Halaman bayar",
+          totalAmount: "Total tagihan",
+          feeAmount: "Biaya layanan",
         };
         addRow(receiptDetails, label[key] ?? key, String(value));
+      }
+      const hostedUrl = payload.payment.instructions?.hostedUrl;
+      if (typeof hostedUrl === "string" && hostedUrl.startsWith("https://")) {
+        const link = document.createElement("a");
+        link.className = "button";
+        link.href = hostedUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Buka halaman pembayaran";
+        receipt.append(link);
       }
 
       clearCart();

@@ -17,7 +17,7 @@ export interface Env {
   MANUAL_BANK_NAME?: string;
   MANUAL_ACCOUNT_NUMBER?: string;
   MANUAL_ACCOUNT_HOLDER?: string;
-  // Rahasia provider pembayaran lain (diisi lewat `wrangler secret put` / .dev.vars):
-  // DOIT_API_KEY: string;
-  // DOIT_WEBHOOK_SECRET: string;
+  // Kredensial doit.id (diisi lewat `wrangler secret put` / .dev.vars):
+  DOIT_API_KEY?: string;
+  DOIT_WEBHOOK_SECRET?: string;
 }
