@@ -11,6 +11,7 @@ import { checkout } from "./routes/checkout";
 import { setup } from "./routes/setup";
 import { webhooks } from "./routes/webhooks";
 import { expireStaleOrders } from "@tokobase/core/expiry";
+import { dispatchEvent } from "./plugins/registry";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -63,7 +64,9 @@ app.onError((err, c) => {
 
 const scheduled = async (_controller: ScheduledController, env: Env, _ctx: ExecutionContext) => {
   try {
-    const result = await expireStaleOrders(createDb(env.DB));
+    const result = await expireStaleOrders(createDb(env.DB), new Date(), 100, {
+      onExpired: (orderId) => dispatchEvent(env, { type: "order.expired", orderId }),
+    });
     console.log("expiry cron", result);
   } catch (err) {
     console.error("expiry cron failed", err);

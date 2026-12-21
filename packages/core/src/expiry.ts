@@ -11,6 +11,10 @@ export interface ExpiryResult {
   releasedVariants: number;
 }
 
+export interface ExpiryOptions {
+  onExpired?: (orderId: string) => Promise<void> | void;
+}
+
 /**
  * Cancel awaiting_payment orders past their deadline, mark payments expired, and release
  * reserved stock. Safe to run repeatedly: claiming the status uses a guarded UPDATE.
@@ -19,6 +23,7 @@ export async function expireStaleOrders(
   db: Db,
   now: Date = new Date(),
   limit = 100,
+  options: ExpiryOptions = {},
 ): Promise<ExpiryResult> {
   const stale = await db
     .select({ id: orders.id })
@@ -87,6 +92,13 @@ export async function expireStaleOrders(
     ];
 
     await db.batch(statements as unknown as [(typeof statements)[0], ...(typeof statements)[0][]]);
+    if (options.onExpired) {
+      try {
+        await options.onExpired(order.id);
+      } catch (error) {
+        console.error(`[expiry] plugin hook failed for ${order.id}`, error);
+      }
+    }
     cancelled++;
     releasedVariants += quantities.size;
   }

@@ -6,6 +6,7 @@ import type { Env } from "../env";
 import { paymentAdapters } from "../payments/registry";
 import { shippingAdapters } from "../shipping/registry";
 import { sendOrderCreated } from "../email/notifications";
+import { dispatchEvent } from "../plugins/registry";
 
 export const checkout = new Hono<{ Bindings: Env }>();
 
@@ -34,6 +35,13 @@ checkout.post("/", async (c) => {
       },
     });
 
+    await dispatchEvent(c.env, {
+      type: "order.created",
+      orderId: result.orderId,
+      orderNumber: result.orderNumber,
+      total: result.total,
+      customerEmail: result.customerEmail,
+    });
     try {
       await sendOrderCreated(c.env, result);
     } catch (err) {

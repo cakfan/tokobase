@@ -4,6 +4,7 @@ import { handlePaymentWebhook, WebhookVerificationError } from "@tokobase/core/p
 import type { Env } from "../env";
 import { paymentAdapters } from "../payments/registry";
 import { sendPaymentPaid } from "../email/notifications";
+import { dispatchEvent } from "../plugins/registry";
 
 export const webhooks = new Hono<{ Bindings: Env }>();
 
@@ -13,7 +14,10 @@ webhooks.post("/:provider", async (c) => {
 
   try {
     const result = await handlePaymentWebhook(createDb(c.env.DB), adapter, c.req.raw, c.env, {
-      notifyPaid: (input) => sendPaymentPaid(c.env, input.orderId, input.amount),
+      notifyPaid: async (input) => {
+        await dispatchEvent(c.env, { type: "order.paid", orderId: input.orderId, amount: input.amount });
+        await sendPaymentPaid(c.env, input.orderId, input.amount);
+      },
     });
     return c.json(result, 200); // balas 200 agar provider tidak mengirim ulang tanpa henti
   } catch (err) {

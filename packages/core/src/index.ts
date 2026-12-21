@@ -5,3 +5,4 @@ export * from "./expiry";
 export * from "./orders";
 export * from "./shipping";
 export * from "./notifications";
+export * from "./events";

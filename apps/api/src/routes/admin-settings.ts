@@ -21,6 +21,16 @@ adminSettings.get("/", async (c) => {
   });
 });
 
+adminSettings.get("/events", async (c) => {
+  const [row] = await createDb(c.env.DB)
+    .select({ metadata: schema.storeSettings.metadata })
+    .from(schema.storeSettings)
+    .where(eq(schema.storeSettings.id, "store"))
+    .limit(1);
+  const raw = row?.metadata?.eventLog;
+  return c.json({ events: Array.isArray(raw) ? raw : [] });
+});
+
 adminSettings.put("/", async (c) => {
   const parsed = storeSettingsSchema.safeParse(await c.req.json());
   if (!parsed.success) return c.json({ error: "invalid_input", details: parsed.error.flatten() }, 400);

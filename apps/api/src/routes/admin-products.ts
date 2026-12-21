@@ -10,6 +10,7 @@ import {
 } from "@tokobase/shared";
 import type { Env } from "../env";
 import { withVariants } from "./catalog-helpers";
+import { dispatchEvent } from "../plugins/registry";
 
 export const adminProducts = new Hono<{ Bindings: Env }>();
 
@@ -57,6 +58,7 @@ adminProducts.post("/", async (c) => {
   });
   const [created] = await db.select().from(schema.products).where(eq(schema.products.id, id)).limit(1);
   if (!created) return c.json({ error: "internal_error" }, 500);
+  await dispatchEvent(c.env, { type: "product.created", productId: id, slug: created.slug });
   return c.json({ product: { ...created, variants: [] } }, 201);
 });
 
@@ -79,16 +81,19 @@ adminProducts.patch("/:id", async (c) => {
   const [updated] = await db.select().from(schema.products).where(eq(schema.products.id, id)).limit(1);
   if (!updated) return c.json({ error: "internal_error" }, 500);
   const [result] = await withVariants(db, [updated]);
+  if (!result) return c.json({ error: "internal_error" }, 500);
+  await dispatchEvent(c.env, { type: "product.updated", productId: id, slug: result.slug });
   return c.json({ product: result });
 });
 
 adminProducts.delete("/:id", async (c) => {
   const db = createDb(c.env.DB);
   const id = c.req.param("id");
-  const [existing] = await db.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.id, id)).limit(1);
+  const [existing] = await db.select({ id: schema.products.id, slug: schema.products.slug }).from(schema.products).where(eq(schema.products.id, id)).limit(1);
   if (!existing) return c.json({ error: "not_found" }, 404);
   // Varian ikut terhapus (cascade); order_items.variant_id di-set null.
   await db.delete(schema.products).where(eq(schema.products.id, id));
+  await dispatchEvent(c.env, { type: "product.deleted", productId: id, slug: existing.slug });
   return c.body(null, 204);
 });
 

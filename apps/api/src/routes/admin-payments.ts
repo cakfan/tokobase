@@ -6,6 +6,7 @@ import { manualPaymentConfirmSchema } from "@tokobase/shared";
 import type { AuthSession } from "../auth";
 import type { Env } from "../env";
 import { sendPaymentPaid } from "../email/notifications";
+import { dispatchEvent } from "../plugins/registry";
 
 export const adminPayments = new Hono<{ Bindings: Env; Variables: { session: AuthSession } }>();
 
@@ -42,7 +43,12 @@ adminPayments.post("/:id/confirm", async (c) => {
       parsed.data.amount,
       actor,
       parsed.data.note,
-      { notifyPaid: (input) => sendPaymentPaid(c.env, input.orderId, input.amount) },
+      {
+        notifyPaid: async (input) => {
+          await dispatchEvent(c.env, { type: "order.paid", orderId: input.orderId, amount: input.amount });
+          await sendPaymentPaid(c.env, input.orderId, input.amount);
+        },
+      },
     );
     return c.json(result);
   } catch (err) {
