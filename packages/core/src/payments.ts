@@ -48,9 +48,18 @@ export interface NormalizedPaymentEvent {
 
 export class WebhookVerificationError extends Error {}
 
+export interface PaymentMethodOption {
+  code: string;
+  label: string;
+}
+
 export interface PaymentAdapter<Env = unknown> {
   readonly id: string;
   readonly displayName: string;
+  /** Nama variabel/secret yang harus tersedia agar adapter bisa dipakai. */
+  readonly configKeys?: readonly string[];
+  /** Metode yang ditawarkan ke pembeli. Boleh kosong bila adapter tidak mendukung daftar. */
+  listMethods?(env: Env): Promise<PaymentMethodOption[]>;
   createPayment(input: CreatePaymentInput, env: Env): Promise<CreatePaymentResult>;
   /** Wajib memverifikasi signature dan melempar WebhookVerificationError bila tidak valid. */
   parseWebhook(request: Request, env: Env): Promise<NormalizedPaymentEvent>;

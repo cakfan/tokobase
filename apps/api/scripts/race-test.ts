@@ -20,6 +20,7 @@ import { transitionOrder, OrderTransitionError } from "../../../packages/core/sr
 import { doitAdapter } from "../src/payments/doit";
 import { flatShippingAdapter } from "../src/shipping/flat";
 import { consoleEmailAdapter } from "../src/email/console";
+import { midtransAdapter } from "../src/payments/midtrans";
 
 const MIGRATIONS = join(import.meta.dir, "../../../packages/db/migrations");
 
@@ -203,6 +204,56 @@ console.log("--- duplicate webhook ---");
     rejected = error instanceof WebhookVerificationError;
   }
   assert(rejected, "bad signature is rejected");
+}
+
+console.log("--- midtrans signature ---");
+{
+  const key = "test_server_key";
+  const body = JSON.stringify({
+    order_id: "INV-MID-1",
+    status_code: "200",
+    gross_amount: "100000.00",
+    transaction_status: "settlement",
+    fraud_status: "ACCEPT",
+    transaction_id: "trx-1",
+    signature_key: "",
+  });
+  const notification = JSON.parse(body) as Record<string, string>;
+  const digest = await crypto.subtle.digest(
+    "SHA-512",
+    new TextEncoder().encode(
+      `${notification.order_id}${notification.status_code}${notification.gross_amount}${key}`,
+    ),
+  );
+  notification.signature_key = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  const request = () =>
+    new Request("https://example.test/midtrans", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(notification),
+    });
+  const env = { MIDTRANS_SERVER_KEY: key } as Parameters<typeof midtransAdapter.parseWebhook>[1];
+  const parsed = await midtransAdapter.parseWebhook(request(), env);
+  assert(parsed.status === "paid" && parsed.amount === 100000, "valid Midtrans notification maps to paid");
+  assert(parsed.providerRef === "INV-MID-1", "Midtrans order_id becomes providerRef");
+
+  const forged = { ...notification, signature_key: "0".repeat(128) };
+  let rejected = false;
+  try {
+    await midtransAdapter.parseWebhook(
+      new Request("https://example.test/midtrans", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(forged),
+      }),
+      env,
+    );
+  } catch (error) {
+    rejected = error instanceof WebhookVerificationError;
+  }
+  assert(rejected, "forged Midtrans signature is rejected");
 }
 
 console.log("--- shipping and email adapters ---");

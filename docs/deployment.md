@@ -36,6 +36,8 @@ Rahasia provider pembayaran dan autentikasi: `bunx wrangler secret put <NAMA>` d
 
 Untuk pembayaran manual, isi `MANUAL_BANK_NAME`, `MANUAL_ACCOUNT_NUMBER`, dan `MANUAL_ACCOUNT_HOLDER` dengan rekening pemilik toko lewat `wrangler secret put` (atau vars). Tanpa itu, checkout dengan provider `manual` ditolak. Lihat [payments.md](payments.md).
 
+Gateway aktif dipilih di tab **Gateway** pada admin. Untuk doit.id isi `DOIT_API_KEY` + `DOIT_WEBHOOK_SECRET`; untuk Midtrans isi `MIDTRANS_SERVER_KEY` (dan `MIDTRANS_MODE=production` saat live). Kredensial lewat `wrangler secret put`.
+
 Ongkos kirim diatur lewat `SHIPPING_FLAT_RATE` dan `SHIPPING_FREE_THRESHOLD` (integer rupiah). Untuk email produksi, set `EMAIL_PROVIDER=resend` beserta `RESEND_API_KEY` dan `EMAIL_FROM`; tanpa itu email hanya dicetak di log Worker. Lihat [shipping-email.md](shipping-email.md).
 
 **Sebelum produksi:** set `EMAIL_PROVIDER=resend` beserta kredensialnya. Tanpa itu email (termasuk tautan reset kata sandi) hanya dicetak di log Worker.

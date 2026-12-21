@@ -106,7 +106,32 @@ Event dideduplikasi oleh `payment_events` (unique `provider + event_id`). Handle
 
 **Catatan penting:** doit.id bisa mengirim `payment.paid` **setelah** `payment.expired` untuk pembayaran yang terlambat (flag `bayar_telat`). State machine internal tidak mengizinkan `expired → paid`; event seperti ini akan diabaikan dengan alasan `invalid_transition` dan perlu keputusan manual (penuhi pesanan atau refund).
 
+## Gateway sebagai plugin yang dipilih di UI
+
+Adapter bawaan tetap dikompilasi di Worker, tetapi pemilik toko menentukan **mana yang aktif** lewat tab **Gateway** di admin ([ADR 0018](decisions/0018-gateway-pembayaran-sebagai-plugin.md)). Konfigurasi disimpan di `store_settings.metadata.paymentGateways`, bukan di kode. Beberapa gateway boleh aktif sekaligus; pembeli memilih metodenya.
+
+| Endpoint | Keterangan |
+|---|---|
+| `GET /api/v1/payment-methods` | Metode dari gateway yang aktif, dipakai storefront |
+| `GET /api/v1/admin/payment-gateways` | Daftar gateway + status kredensial |
+| `PUT /api/v1/admin/payment-gateways` | Aktifkan/nonaktifkan dan urutkan gateway |
+
+Checkout menolak provider yang tidak aktif dengan `400 provider_not_enabled`. Kredensial tidak pernah dikirim dari browser; UI hanya melihat status "siap/belum" dari `configKeys` tiap adapter. Setup wizard langkah 2 kini memilih beberapa gateway.
+
+### Adapter `midtrans`
+
+`apps/api/src/payments/midtrans.ts` memakai **Midtrans Snap**:
+
+- `POST https://app.sandbox.midtrans.com/snap/v1/transactions` (atau `https://app.midtrans.com/...` bila `MIDTRANS_MODE=production`);
+- Basic auth `base64(MIDTRANS_SERVER_KEY + ":")`;
+- `transaction_details.order_id` = nomor pesanan, `gross_amount` = total server;
+- respons `token` + `redirect_url` ditampilkan sebagai instruksi dan tautan pembayaran;
+- `order_id` dipakai sebagai `providerRef` agar webhook bisa mencocokkan pembayaran.
+
+Webhook `POST /api/v1/webhooks/midtrans` memverifikasi `SHA512(order_id + status_code + gross_amount + MIDTRANS_SERVER_KEY)`. `settlement`/`capture` → `paid` (kecuali `fraud_status: CHALLENGE`), `expire` → `expired`, `cancel`/`deny` → `failed`, `refund` → `refunded`.
+
 ## Yang masih harus dibuat
 
 - Peringatan di admin untuk event webhook dengan `amount_mismatch` dan `invalid_transition`.
-- Adapter gateway lain (Midtrans/Xendit) bila diperlukan; satu file adapter baru di `apps/api/src/payments/`.
+- Adapter Xendit. Dokumentasi terbaru menyarankan **Payment Session** (`PAYMENT_LINK`) dengan verifikasi header `x-callback-token`;Invoice legacy sedang dimigrasikan.
+- Plugin gateway eksternal via HTTP callback untuk gateway kustom tanpa deploy (perlu tinjauan SSRF).

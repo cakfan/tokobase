@@ -72,7 +72,7 @@ Sebuah perubahan dianggap selesai bila:
 
 ## Yang belum ada (jangan berpura-pura sudah ada)
 
-Gateway pembayaran lain selain doit.id. Autentikasi admin ada di `docs/authentication.md`, CRUD produk/varian di `docs/catalog.md`, checkout + reservasi stok di `docs/checkout.md`, adapter `manual` dan `doit` di `docs/payments.md`, cron kedaluwarsa di `docs/cron.md`, storefront di `docs/storefront.md`, pesanan admin di `docs/orders.md`, ongkir + email di `docs/shipping-email.md`, setup wizard di `docs/setup.md`, tema di `docs/theming.md`, dan event plugin di `docs/plugins.md`. Lihat `docs/roadmap.md` untuk urutan pengerjaan dan perbarui daftar itu saat menyelesaikan item.
+Gateway pembayaran lain selain doit.id dan Midtrans (Xendit, dll). Autentikasi admin ada di `docs/authentication.md`, CRUD produk/varian di `docs/catalog.md`, checkout + reservasi stok di `docs/checkout.md`, adapter `manual` dan `doit` di `docs/payments.md`, cron kedaluwarsa di `docs/cron.md`, storefront di `docs/storefront.md`, pesanan admin di `docs/orders.md`, ongkir + email di `docs/shipping-email.md`, setup wizard di `docs/setup.md`, tema di `docs/theming.md`, dan event plugin di `docs/plugins.md`. Lihat `docs/roadmap.md` untuk urutan pengerjaan dan perbarui daftar itu saat menyelesaikan item.
 
 ## Bila ragu
 

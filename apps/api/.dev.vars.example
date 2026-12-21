@@ -19,3 +19,6 @@ EMAIL_PROVIDER=console
 # EMAIL_FROM=
 # DOIT_API_KEY=
 # DOIT_WEBHOOK_SECRET=
+# Midtrans Snap (sandbox default; production = MIDTRANS_MODE=production)
+# MIDTRANS_SERVER_KEY=
+# MIDTRANS_MODE=sandbox

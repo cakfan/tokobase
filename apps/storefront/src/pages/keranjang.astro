@@ -27,11 +27,8 @@ import StoreLayout from "../layouts/StoreLayout.astro";
     </label>
     <label>
       Metode pembayaran
-      <select name="payment">
-        <option value="manual|bank_transfer">Transfer bank manual</option>
-        <option value="doit|qris">doit.id — QRIS</option>
-        <option value="doit|va_bni">doit.id — VA BNI</option>
-        <option value="doit|va_bmri">doit.id — VA Mandiri</option>
+      <select name="payment" aria-label="Metode pembayaran">
+        <option value="">Memuat metode…</option>
       </select>
     </label>
     <button type="submit" class="primary">Checkout</button>
@@ -52,6 +49,40 @@ import StoreLayout from "../layouts/StoreLayout.astro";
   import type { CartLine, CheckoutResponse } from "../lib/types";
 
   const API_URL = (import.meta.env.PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
+
+  type PaymentMethodGroup = { provider: string; label: string; methods: Array<{ code: string; label: string }> };
+  const paymentSelect = document.querySelector<HTMLSelectElement>('#checkout-form select[name="payment"]');
+
+  async function loadMethods() {
+    if (!paymentSelect) return;
+    try {
+      const response = await fetch(`${API_URL}/api/v1/payment-methods`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const payload = (await response.json()) as { methods: PaymentMethodGroup[] };
+      paymentSelect.replaceChildren();
+      for (const group of payload.methods) {
+        for (const method of group.methods) {
+          const option = document.createElement("option");
+          option.value = `${group.provider}|${method.code}`;
+          option.textContent = `${group.label} — ${method.label}`;
+          paymentSelect.append(option);
+        }
+      }
+      if (!paymentSelect.options.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "Tidak ada gateway aktif";
+        paymentSelect.append(option);
+      }
+    } catch {
+      paymentSelect.replaceChildren();
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "Metode tidak dapat dimuat";
+      paymentSelect.append(option);
+    }
+  }
+  void loadMethods();
 
   const container = document.getElementById("cart-items") as HTMLDivElement;
   const empty = document.getElementById("cart-empty") as HTMLParagraphElement;
@@ -152,7 +183,12 @@ import StoreLayout from "../layouts/StoreLayout.astro";
 
     const data = new FormData(form);
     const lines = readCart();
-    const [paymentProvider, paymentMethod] = String(data.get("payment") ?? "manual|").split("|");
+    const selected = String(data.get("payment") ?? "");
+    if (!selected) {
+      status.textContent = "Pilih metode pembayaran yang tersedia.";
+      return;
+    }
+    const [paymentProvider, paymentMethod] = selected.split("|");
     try {
       const response = await fetch(`${API_URL}/api/v1/checkout`, {
         method: "POST",

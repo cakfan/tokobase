@@ -99,6 +99,19 @@ export const storeSettingsSchema = z.object({
 
 export type StoreSettingsInput = z.infer<typeof storeSettingsSchema>;
 
+// Gateway pembayaran yang aktif dipilih pemilik toko; kredensial tetap di env.
+export const paymentGatewayConfigSchema = z.object({
+  id: z.string().min(1).max(50),
+  enabled: z.boolean(),
+  order: z.number().int().nonnegative().max(50).default(0),
+});
+
+export const paymentGatewaysSchema = z.object({
+  gateways: z.array(paymentGatewayConfigSchema).max(10),
+});
+
+export type PaymentGatewayConfig = z.infer<typeof paymentGatewayConfigSchema>;
+
 // Tema storefront: daftar section berurutan, tiap section punya blok konten.
 export const themeBlockTypeSchema = z.enum(["heading", "text", "button", "product"]);
 

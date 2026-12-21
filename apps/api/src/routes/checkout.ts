@@ -4,6 +4,7 @@ import { CheckoutError, createCheckout } from "@tokobase/core/checkout";
 import { checkoutSchema } from "@tokobase/shared";
 import type { Env } from "../env";
 import { paymentAdapters } from "../payments/registry";
+import { isProviderEnabled } from "../payments/active";
 import { shippingAdapters } from "../shipping/registry";
 import { sendOrderCreated } from "../email/notifications";
 import { dispatchEvent } from "../plugins/registry";
@@ -14,8 +15,11 @@ checkout.post("/", async (c) => {
   const parsed = checkoutSchema.safeParse(await c.req.json());
   if (!parsed.success) return c.json({ error: "invalid_input", details: parsed.error.flatten() }, 400);
 
-  const adapter = paymentAdapters[parsed.data.paymentProvider];
-  if (!adapter) return c.json({ error: "unknown_provider" }, 400);
+  const providerId = parsed.data.paymentProvider;
+  const adapter = paymentAdapters[providerId];
+  if (!adapter || !(await isProviderEnabled(c.env, providerId))) {
+    return c.json({ error: "provider_not_enabled" }, 400);
+  }
 
   const shipping = shippingAdapters[parsed.data.shippingProvider ?? "flat"];
   if (!shipping) return c.json({ error: "unknown_shipping_provider" }, 400);

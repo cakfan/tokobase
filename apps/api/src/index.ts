@@ -9,6 +9,7 @@ import { products } from "./routes/products";
 import { media } from "./routes/media";
 import { checkout } from "./routes/checkout";
 import { setup } from "./routes/setup";
+import { paymentMethods } from "./routes/payment-methods";
 import { webhooks } from "./routes/webhooks";
 import { expireStaleOrders } from "@tokobase/core/expiry";
 import { dispatchEvent } from "./plugins/registry";
@@ -48,6 +49,7 @@ app.all("/api/auth/*", async (c) => {
 
 app.route("/api/media", media);
 app.route("/api/v1/setup", setup);
+app.route("/api/v1/payment-methods", paymentMethods);
 app.route("/api/v1/auth", authStatus);
 app.route("/api/v1/products", products);
 app.route("/api/v1/checkout", checkout);

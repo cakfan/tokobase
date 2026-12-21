@@ -23,6 +23,7 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Setup wizard dan tombol Deploy to Cloudflare (ADR 0015, `docs/setup.md`)
 - [x] Sistem tema (sections + blocks) dan editor layout (ADR 0016, `docs/theming.md`)
 - [x] Hooks/event untuk plugin (ADR 0017, `docs/plugins.md`)
+- [x] Gateway pembayaran sebagai plugin: pilih aktif di admin, Midtrans ditambahkan (ADR 0018, `docs/payments.md`)
 
 ## Berikutnya (urutan disarankan)
 

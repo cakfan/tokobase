@@ -28,4 +28,7 @@ export interface Env {
   // Kredensial doit.id (diisi lewat `wrangler secret put` / .dev.vars):
   DOIT_API_KEY?: string;
   DOIT_WEBHOOK_SECRET?: string;
+  // Midtrans Snap: server key dipakai untuk Basic auth dan signature webhook.
+  MIDTRANS_SERVER_KEY?: string;
+  MIDTRANS_MODE?: string; // "sandbox" (default) atau "production"
 }
