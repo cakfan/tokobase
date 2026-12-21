@@ -5,8 +5,9 @@ import { PaymentsPanel } from "./PaymentsPanel";
 import { OrdersPanel } from "./OrdersPanel";
 import { ThemeEditor } from "./ThemeEditor";
 import { EventsPanel } from "./EventsPanel";
+import { PaymentGatewaysPanel } from "./PaymentGatewaysPanel";
 
-type Tab = "ringkasan" | "produk" | "pesanan" | "pembayaran" | "tema" | "event" | "pengguna" | "keamanan";
+type Tab = "ringkasan" | "produk" | "pesanan" | "pembayaran" | "gateway" | "tema" | "event" | "pengguna" | "keamanan";
 
 type AdminUser = {
   id: string;
@@ -49,6 +50,9 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         <button type="button" className={tab === "pembayaran" ? "active" : ""} onClick={() => setTab("pembayaran")}>
           Pembayaran
         </button>
+        <button type="button" className={tab === "gateway" ? "active" : ""} onClick={() => setTab("gateway")}>
+          Gateway
+        </button>
         <button type="button" className={tab === "tema" ? "active" : ""} onClick={() => setTab("tema")}>
           Tema
         </button>
@@ -76,6 +80,7 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         {tab === "produk" && <ProductsPanel />}
         {tab === "pesanan" && <OrdersPanel />}
         {tab === "pembayaran" && <PaymentsPanel />}
+        {tab === "gateway" && <PaymentGatewaysPanel />}
         {tab === "tema" && <ThemeEditor />}
         {tab === "event" && <EventsPanel />}
         {tab === "pengguna" && <UsersPanel />}

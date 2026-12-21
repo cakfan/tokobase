@@ -5,7 +5,7 @@ Setelah akun admin pertama dibuat ([authentication.md](authentication.md)), admi
 ## Alur
 
 1. **Identitas toko** — nama toko dan mata uang (IDR, tetap).
-2. **Pembayaran** — pilih `manual` atau `doit`. Wizard menampilkan status konfigurasi rekening/kredensial dari variabel lingkungan.
+2. **Pembayaran** — pilih satu atau beberapa gateway (`manual`, `doit`, `midtrans`). Wizard menampilkan status kredensial dari variabel lingkungan, lalu menyimpan pilihan lewat `PUT /api/v1/admin/payment-gateways`.
 3. **Ongkir & email** — merangkum tarif ongkir dan penyedia email yang aktif.
 4. **Selesai** — menyimpan pengaturan ke tabel `store_settings` dan menandai `setup_completed_at`.
 

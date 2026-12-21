@@ -9,6 +9,12 @@ import type { Env } from "../env";
 
 const BASE_URL = "https://pay.doit.id/v1";
 
+const FALLBACK_METHODS = [
+  { code: "qris", label: "QRIS" },
+  { code: "va_bni", label: "Virtual Account BNI" },
+  { code: "va_bmri", label: "Virtual Account Mandiri" },
+];
+
 type DoitPayment = {
   id: string;
   status: string;
@@ -125,6 +131,25 @@ async function doitFetch(path: string, apiKey: string, init: RequestInit = {}): 
 export const doitAdapter: PaymentAdapter<Env> = {
   id: "doit",
   displayName: "doit.id (QRIS / VA)",
+  configKeys: ["DOIT_API_KEY", "DOIT_WEBHOOK_SECRET"],
+
+  async listMethods(env) {
+    const apiKey = env.DOIT_API_KEY;
+    if (!apiKey) return FALLBACK_METHODS;
+    try {
+      const response = await doitFetch("/methods", apiKey);
+      if (!response.ok) return FALLBACK_METHODS;
+      const payload = (await response.json()) as {
+        data?: Array<{ code: string; label: string; within_limits?: boolean }>;
+      };
+      const methods = (payload.data ?? [])
+        .filter((item) => item.within_limits !== false)
+        .map((item) => ({ code: item.code, label: item.label }));
+      return methods.length ? methods : FALLBACK_METHODS;
+    } catch {
+      return FALLBACK_METHODS;
+    }
+  },
 
   async createPayment(input, env) {
     const apiKey = env.DOIT_API_KEY;

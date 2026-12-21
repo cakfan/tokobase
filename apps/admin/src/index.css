@@ -147,6 +147,8 @@ th { font-size: 0.85rem; color: var(--fg-muted); }
 .theme-block { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .theme-block input { width: auto; flex: 1 1 180px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--tb-radius-sm); background: var(--bg); color: var(--fg); }
 
+.variant { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: var(--tb-radius-sm); padding: 10px 12px; }
+
 /* Setup wizard */
 .wizard { width: min(100%, 520px); }
 .wizard-steps { display: grid; gap: 6px; margin: 20px 0; padding-left: 20px; color: var(--fg-muted); }

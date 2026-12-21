@@ -88,9 +88,17 @@ export type OrderDetail = OrderSummary & {
 
 export type SetupStatus = { completed: boolean; hasSettings: boolean };
 
+export type GatewayView = {
+  id: string;
+  label: string;
+  enabled: boolean;
+  order: number;
+  configured: boolean;
+  configKeys: string[];
+};
+
 export type SetupConfig = {
-  manualBankConfigured: boolean;
-  doitConfigured: boolean;
+  gateways: GatewayView[];
   resendConfigured: boolean;
   shippingFlatRate: number;
   emailProvider: string;

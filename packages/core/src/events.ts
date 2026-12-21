@@ -7,7 +7,8 @@ export type DomainEvent =
   | { type: "order.expired"; orderId: string }
   | { type: "product.created"; productId: string; slug: string }
   | { type: "product.updated"; productId: string; slug: string }
-  | { type: "product.deleted"; productId: string; slug: string };
+  | { type: "product.deleted"; productId: string; slug: string }
+  | { type: "payment.gateway.changed"; gatewayIds: string[] };
 
 export interface Plugin<Env> {
   readonly name: string;

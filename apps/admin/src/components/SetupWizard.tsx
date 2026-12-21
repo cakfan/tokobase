@@ -10,14 +10,16 @@ function pesan(error: unknown, fallback: string) {
 export function SetupWizard({ onComplete }: { onComplete: () => void }) {
   const [step, setStep] = useState(0);
   const [storeName, setStoreName] = useState("");
-  const [paymentProvider, setPaymentProvider] = useState("manual");
+  const [enabledGateways, setEnabledGateways] = useState<string[]>(["manual"]);
   const [config, setConfig] = useState<SetupConfig | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function loadConfig() {
     try {
-      setConfig(await apiFetch<SetupConfig>("/api/v1/setup/config"));
+      const loaded = await apiFetch<SetupConfig>("/api/v1/setup/config");
+      setConfig(loaded);
+      setEnabledGateways(loaded.gateways.filter((item) => item.enabled).map((item) => item.id));
     } catch (err) {
       setError(pesan(err, "Gagal memuat konfigurasi lingkungan."));
     }
@@ -30,8 +32,23 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
     try {
       await apiFetch("/api/v1/admin/settings", {
         method: "PUT",
-        body: JSON.stringify({ storeName, currency: "IDR", paymentProvider }),
+        body: JSON.stringify({
+          storeName,
+          currency: "IDR",
+          paymentProvider: enabledGateways[0] ?? "manual",
+        }),
       });
+      const gateways = (config?.gateways ?? []).map((item, index) => ({
+        id: item.id,
+        enabled: enabledGateways.includes(item.id),
+        order: index,
+      }));
+      if (gateways.length) {
+        await apiFetch("/api/v1/admin/payment-gateways", {
+          method: "PUT",
+          body: JSON.stringify({ gateways }),
+        });
+      }
       onComplete();
     } catch (err) {
       setError(pesan(err, "Gagal menyimpan pengaturan."));
@@ -77,23 +94,29 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
 
         {step === 1 && (
           <div className="form">
-            <label>
-              Provider pembayaran utama
-              <select value={paymentProvider} onChange={(e) => setPaymentProvider(e.target.value)}>
-                <option value="manual">Transfer bank manual</option>
-                <option value="doit">doit.id (QRIS / VA)</option>
-              </select>
-            </label>
-            <p className="muted">
-              {config?.manualBankConfigured
-                ? "Rekening transfer manual sudah terkonfigurasi."
-                : "Rekening transfer manual belum diisi lewat variabel lingkungan."}
-            </p>
-            <p className="muted">
-              {config?.doitConfigured
-                ? "Kredensial doit.id sudah terkonfigurasi."
-                : "Untuk doit.id, isi DOIT_API_KEY dan DOIT_WEBHOOK_SECRET di deployment."}
-            </p>
+            <p>Pilih gateway yang boleh dipakai pembeli. Boleh lebih dari satu.</p>
+            {(config?.gateways ?? []).map((gateway) => (
+              <label key={gateway.id} className="variant">
+                <span>
+                  <input
+                    type="checkbox"
+                    checked={enabledGateways.includes(gateway.id)}
+                    onChange={(e) =>
+                      setEnabledGateways((current) =>
+                        e.target.checked
+                          ? [...current, gateway.id]
+                          : current.filter((id) => id !== gateway.id),
+                      )
+                    }
+                  />
+                  {gateway.label}
+                </span>
+                <small className="muted">
+                  {gateway.configured ? "siap" : `butuh ${gateway.configKeys.join(", ") || "konfigurasi"}`}
+                </small>
+              </label>
+            ))}
+            <p className="muted">Rahasia diisi lewat `.dev.vars` atau `wrangler secret put`, bukan lewat browser.</p>
             <div className="row-actions">
               <button type="button" className="ghost" onClick={() => setStep(0)}>Kembali</button>
               <button type="button" onClick={() => setStep(2)}>Lanjut</button>
@@ -120,7 +143,10 @@ export function SetupWizard({ onComplete }: { onComplete: () => void }) {
 
         {step === 3 && (
           <div className="form">
-            <p>Siap membuka toko <strong>{storeName}</strong> dengan pembayaran <strong>{paymentProvider}</strong>.</p>
+            <p>
+              Siap membuka toko <strong>{storeName}</strong> dengan gateway:{" "}
+              <strong>{enabledGateways.join(", ") || "tidak ada"}</strong>.
+            </p>
             <div className="row-actions">
               <button type="button" className="ghost" onClick={() => setStep(2)}>Kembali</button>
               <button type="submit" disabled={busy}>{busy ? "Menyimpan…" : "Selesaikan setup"}</button>

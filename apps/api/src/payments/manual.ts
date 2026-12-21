@@ -15,6 +15,11 @@ function uniqueCode(paymentId: string): number {
 export const manualAdapter: PaymentAdapter<Env> = {
   id: "manual",
   displayName: "Transfer bank manual",
+  configKeys: ["MANUAL_BANK_NAME", "MANUAL_ACCOUNT_NUMBER", "MANUAL_ACCOUNT_HOLDER"],
+
+  async listMethods() {
+    return [{ code: "bank_transfer", label: "Transfer bank" }];
+  },
 
   async createPayment(input, env) {
     const bank = env.MANUAL_BANK_NAME;
