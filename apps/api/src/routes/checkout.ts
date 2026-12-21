@@ -3,6 +3,7 @@ import { createDb } from "@tokobase/db";
 import { CheckoutError, createCheckout } from "@tokobase/core/checkout";
 import { checkoutSchema } from "@tokobase/shared";
 import type { Env } from "../env";
+import { paymentAdapters } from "../payments/registry";
 
 export const checkout = new Hono<{ Bindings: Env }>();
 
@@ -10,12 +11,33 @@ checkout.post("/", async (c) => {
   const parsed = checkoutSchema.safeParse(await c.req.json());
   if (!parsed.success) return c.json({ error: "invalid_input", details: parsed.error.flatten() }, 400);
 
+  const adapter = paymentAdapters[parsed.data.paymentProvider];
+  if (!adapter) return c.json({ error: "unknown_provider" }, 400);
+
   try {
-    const result = await createCheckout(createDb(c.env.DB), parsed.data);
+    const result = await createCheckout(createDb(c.env.DB), parsed.data, {
+      returnUrl: new URL("/", c.req.url).toString(),
+      preparePayment: async (input) => {
+        const payment = await adapter.createPayment(input, c.env);
+        return {
+          amount: payment.amount,
+          providerRef: payment.providerRef,
+          paymentUrl: payment.paymentUrl,
+          instructions: payment.instructions,
+        };
+      },
+    });
     return c.json(result, 201);
   } catch (err) {
     if (err instanceof CheckoutError) {
-      const status = err.code === "out_of_stock" ? 409 : err.code === "variant_not_found" ? 404 : 400;
+      const status =
+        err.code === "out_of_stock"
+          ? 409
+          : err.code === "variant_not_found"
+            ? 404
+            : err.code === "payment_failed"
+              ? 502
+              : 400;
       return c.json({ error: err.code, message: err.message }, status);
     }
     throw err;

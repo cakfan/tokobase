@@ -2,19 +2,43 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import * as schema from "@tokobase/db/schema";
 import { orderEvents, orderItems, orders, payments, productVariants } from "@tokobase/db/schema";
-import type { CheckoutInput } from "@tokobase/shared";
+import { assertRupiah, type CheckoutInput } from "@tokobase/shared";
 
 type Db = DrizzleD1Database<typeof schema>;
 type VariantRow = typeof productVariants.$inferSelect;
 
 export class CheckoutError extends Error {
   constructor(
-    public readonly code: "variant_not_found" | "out_of_stock" | "internal_error",
+    public readonly code: "variant_not_found" | "out_of_stock" | "payment_failed" | "internal_error",
     message: string,
   ) {
     super(message);
     this.name = "CheckoutError";
   }
+}
+
+export interface CheckoutPaymentInput {
+  paymentId: string;
+  orderNumber: string;
+  amount: number;
+  method?: string;
+  customer: { email: string; phone?: string | null };
+  expiresAt: Date;
+  returnUrl: string;
+}
+
+/** Detail yang diisi adapter provider; core tidak tahu aturan provider mana pun. */
+export interface CheckoutPaymentDetails {
+  amount?: number;
+  providerRef?: string | null;
+  paymentUrl?: string;
+  instructions?: Record<string, unknown>;
+}
+
+export interface CheckoutOptions {
+  expiresInMinutes?: number;
+  returnUrl?: string;
+  preparePayment?: (input: CheckoutPaymentInput) => Promise<CheckoutPaymentDetails>;
 }
 
 export interface CheckoutResult {
@@ -28,6 +52,13 @@ export interface CheckoutResult {
   expiresAt: Date;
   paymentId: string;
   paymentStatus: "pending";
+  payment: {
+    id: string;
+    amount: number; // jumlah tepat yang harus dibayar (bisa termasuk kode unik)
+    providerRef: string | null;
+    paymentUrl: string | null;
+    instructions: Record<string, unknown> | null;
+  };
 }
 
 type Aggregated = { variantId: string; quantity: number; variant: VariantRow };
@@ -56,7 +87,7 @@ async function releaseStock(db: Db, items: Aggregated[]): Promise<void> {
 export async function createCheckout(
   db: Db,
   input: CheckoutInput,
-  options: { expiresInMinutes?: number } = {},
+  options: CheckoutOptions = {},
 ): Promise<CheckoutResult> {
   // Satu varian bisa muncul lebih dari sekali di keranjang; gabungkan dulu.
   const quantities = new Map<string, number>();
@@ -122,6 +153,29 @@ export async function createCheckout(
   const paymentId = crypto.randomUUID();
   const number = orderNumber(now);
 
+  let details: CheckoutPaymentDetails = {};
+  if (options.preparePayment) {
+    try {
+      details = await options.preparePayment({
+        paymentId,
+        orderNumber: number,
+        amount: total,
+        method: input.paymentMethod,
+        customer: { email: input.email, phone: input.phone ?? null },
+        expiresAt,
+        returnUrl: options.returnUrl ?? ""
+      });
+    } catch (err) {
+      await releaseStock(db, aggregated);
+      throw new CheckoutError(
+        "payment_failed",
+        err instanceof Error ? err.message : "Gagal menyiapkan pembayaran.",
+      );
+    }
+  }
+
+  const payableAmount = details.amount === undefined ? total : assertRupiah(details.amount);
+
   const statements = [
     db.insert(orders).values({
       id: orderId,
@@ -151,7 +205,10 @@ export async function createCheckout(
       orderId,
       provider: input.paymentProvider,
       method: input.paymentMethod ?? null,
-      amount: total,
+      amount: payableAmount,
+      providerRef: details.providerRef ?? null,
+      paymentUrl: details.paymentUrl ?? null,
+      instructions: details.instructions ?? null,
       status: "pending",
       expiresAt,
       createdAt: now,
@@ -190,5 +247,12 @@ export async function createCheckout(
     expiresAt,
     paymentId,
     paymentStatus: "pending",
+    payment: {
+      id: paymentId,
+      amount: payableAmount,
+      providerRef: details.providerRef ?? null,
+      paymentUrl: details.paymentUrl ?? null,
+      instructions: details.instructions ?? null,
+    },
   };
 }

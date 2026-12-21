@@ -23,6 +23,18 @@ export type Product = {
   variants?: Variant[];
 };
 
+export type AdminPayment = {
+  id: string;
+  orderId: string;
+  orderNumber: string;
+  customerEmail: string;
+  provider: string;
+  method: string | null;
+  amount: number;
+  status: "pending" | "paid" | "failed" | "expired" | "cancelled" | "refunded";
+  createdAt: string;
+};
+
 export function mediaUrl(key: string): string {
   return `${apiUrl}/api/media/${encodeURIComponent(key).replace(/%2F/gi, "/")}`;
 }

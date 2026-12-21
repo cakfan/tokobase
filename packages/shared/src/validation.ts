@@ -54,3 +54,11 @@ export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdate = z.infer<typeof productUpdateSchema>;
 export type VariantInput = z.infer<typeof variantInputSchema>;
 export type VariantUpdate = z.infer<typeof variantUpdateSchema>;
+
+// Konfirmasi pembayaran manual: admin memasukkan jumlah yang benar-benar diterima.
+export const manualPaymentConfirmSchema = z.object({
+  amount: rupiahSchema,
+  note: z.string().max(500).optional(),
+});
+
+export type ManualPaymentConfirm = z.infer<typeof manualPaymentConfirmSchema>;
