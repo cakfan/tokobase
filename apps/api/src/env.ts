@@ -11,7 +11,11 @@ export interface Env {
   BETTER_AUTH_URL: string;
   // Asal SPA admin yang diizinkan (CORS + trustedOrigins), pisahkan dengan koma.
   ADMIN_ORIGINS?: string;
-  // Rahasia provider pembayaran (diisi lewat `wrangler secret put` / .dev.vars):
+  // Rekening tujuan pembayaran manual (per toko, diisi lewat vars/secret):
+  MANUAL_BANK_NAME?: string;
+  MANUAL_ACCOUNT_NUMBER?: string;
+  MANUAL_ACCOUNT_HOLDER?: string;
+  // Rahasia provider pembayaran lain (diisi lewat `wrangler secret put` / .dev.vars):
   // DOIT_API_KEY: string;
   // DOIT_WEBHOOK_SECRET: string;
 }

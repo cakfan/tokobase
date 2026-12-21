@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { authClient, type SessionUser } from "../auth-client";
 import { ProductsPanel } from "./ProductsPanel";
+import { PaymentsPanel } from "./PaymentsPanel";
 
-type Tab = "ringkasan" | "produk" | "pengguna" | "keamanan";
+type Tab = "ringkasan" | "produk" | "pembayaran" | "pengguna" | "keamanan";
 
 type AdminUser = {
   id: string;
@@ -39,6 +40,9 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
         <button type="button" className={tab === "produk" ? "active" : ""} onClick={() => setTab("produk")}>
           Produk
         </button>
+        <button type="button" className={tab === "pembayaran" ? "active" : ""} onClick={() => setTab("pembayaran")}>
+          Pembayaran
+        </button>
         <button type="button" className={tab === "pengguna" ? "active" : ""} onClick={() => setTab("pengguna")}>
           Pengguna
         </button>
@@ -58,6 +62,7 @@ export function Dashboard({ user, onSignOut }: { user: SessionUser; onSignOut: (
           </section>
         )}
         {tab === "produk" && <ProductsPanel />}
+        {tab === "pembayaran" && <PaymentsPanel />}
         {tab === "pengguna" && <UsersPanel />}
         {tab === "keamanan" && <SecurityPanel initialEnabled={user.twoFactorEnabled === true} />}
       </main>

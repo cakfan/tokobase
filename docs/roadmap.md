@@ -14,13 +14,14 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Autentikasi admin: Better Auth + D1, akun pertama saja, 2FA, reset sandi, manajemen pengguna (ADR 0006, `docs/authentication.md`)
 - [x] CRUD produk dan varian (API + admin) + upload gambar ke R2 (ADR 0007, `docs/catalog.md`)
 - [x] Checkout: total dihitung server, pesanan dibuat, stok direservasi (ADR 0008, `docs/checkout.md`)
+- [x] Adapter pembayaran `manual` + endpoint konfirmasi admin (ADR 0009, `docs/payments.md`)
 
 ## Berikutnya (urutan disarankan)
 
 1. [x] Autentikasi admin (Better Auth) + tabel pengguna — selesai, lihat bagian Selesai
 2. [x] CRUD produk dan varian (API + admin) + upload gambar ke R2 — selesai, lihat bagian Selesai
 3. [x] Checkout: hitung total di server, buat pesanan, **reservasi stok** — selesai, lihat bagian Selesai
-4. [ ] Adapter pembayaran `manual` + endpoint konfirmasi admin
+4. [x] Adapter pembayaran `manual` + endpoint konfirmasi admin — selesai, lihat bagian Selesai
 5. [ ] Cron kedaluwarsa: batalkan pesanan, lepas stok
 6. [ ] Storefront: katalog, detail produk, keranjang, checkout
 7. [ ] Admin: daftar dan detail pesanan, ubah status lewat state machine

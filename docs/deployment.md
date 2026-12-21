@@ -26,6 +26,8 @@ bun run --filter @tokobase/storefront build && (cd apps/storefront && bunx wrang
 
 Rahasia provider pembayaran dan autentikasi: `bunx wrangler secret put <NAMA>` di `apps/api`. Yang wajib untuk auth: `BETTER_AUTH_SECRET` dan `BETTER_AUTH_URL` (URL publik Worker API). Set juga `ADMIN_ORIGINS` ke origin SPA admin. Lihat [authentication.md](authentication.md).
 
+Untuk pembayaran manual, isi `MANUAL_BANK_NAME`, `MANUAL_ACCOUNT_NUMBER`, dan `MANUAL_ACCOUNT_HOLDER` dengan rekening pemilik toko lewat `wrangler secret put` (atau vars). Tanpa itu, checkout dengan provider `manual` ditolak. Lihat [payments.md](payments.md).
+
 **Belum aman untuk produksi:** pengiriman email reset masih berupa log di Worker. Pasang penyedia email sebelum menerima pengguna sungguhan.
 
 ## Rencana

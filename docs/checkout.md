@@ -19,7 +19,7 @@ Checkout dibuat di server: klien hanya mengirim daftar varian + jumlah, bukan ha
 }
 ```
 
-Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` integer 1–999; `items` minimal satu entri.
+Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` integer 1–999; `items` minimal satu entri. `paymentProvider` harus terdaftar di `apps/api/src/payments/registry.ts` (saat ini: `manual`), kalau tidak ditolak 400 `unknown_provider`.
 
 ## Alur di server
 
@@ -27,10 +27,11 @@ Skema Zod: `checkoutSchema` di `@tokobase/shared`. `phone` opsional; `quantity` 
 2. Semua varian diambil dalam **satu query**. Varian tidak ditemukan → 404.
 3. Subtotal dihitung dari `price * quantity` di server. `shippingCost = 0`, `discountTotal = 0`, `total = subtotal`. Semua integer rupiah.
 4. Stok ditahan dengan `UPDATE … SET reserved = reserved + qty WHERE id = ? AND stock - reserved >= qty`. Bila ada yang gagal, stok yang sudah ditahan dikembalikan dan checkout ditolak (409).
-5. Pesanan, `order_items` (snapshot SKU/nama/harga), `order_events`, dan baris `payments` dibuat dalam satu `db.batch`. Bila batch gagal, stok dikembalikan.
-6. Pesanan dibuat dengan status `awaiting_payment`; pembayaran dengan status `pending` dan `amount = total`. Keduanya adalah **status awal**, bukan transisi — perubahan berikutnya wajib lewat `packages/core/src/state-machine.ts`.
+5. Adapter provider dipanggil lewat callback `preparePayment` sebelum baris dibuat. Core tidak tahu aturan provider; adapter boleh mengubah `amount` (mis. manual menambah kode unik) dan memberi `instructions`.
+6. Pesanan, `order_items` (snapshot SKU/nama/harga), `order_events`, dan baris `payments` dibuat dalam satu `db.batch`. Bila adapter maupun batch gagal, stok dikembalikan.
+7. Pesanan dibuat dengan status `awaiting_payment`; pembayaran dengan status `pending`. Keduanya adalah **status awal**, bukan transisi — perubahan berikutnya wajib lewat `packages/core/src/state-machine.ts`.
 
-Respons 201 berisi `orderId`, `orderNumber`, `total`, `expiresAt`, `paymentId`, dan status. Nomor pesanan berbentuk `INV-YYYYMMDD-XXXXXX` (enam hex acak, unik secara praktis).
+`orders.total` adalah total barang; `payments.amount` adalah jumlah tepat yang harus dibayar (bisa berbeda karena kode unik). Respons 201 berisi `orderId`, `orderNumber`, `total`, `expiresAt`, `paymentId`, status, dan objek `payment` berisi `amount`, `providerRef`, `paymentUrl`, serta `instructions`. Nomor pesanan berbentuk `INV-YYYYMMDD-XXXXXX` (enam hex acak, unik secara praktis).
 
 ## Batas waktu dan stok
 
@@ -45,12 +46,14 @@ Respons 201 berisi `orderId`, `orderNumber`, `total`, `expiresAt`, `paymentId`, 
 | `invalid_input` | 400 | Body gagal validasi Zod |
 | `variant_not_found` | 404 | Ada `variantId` yang tidak ada |
 | `out_of_stock` | 409 | Stok tidak mencukupi saat reservasi |
+| `unknown_provider` | 400 | `paymentProvider` belum terdaftar |
+| `payment_failed` | 502 | Adapter gagal menyiapkan pembayaran; stok dikembalikan |
 | `internal_error` | 400 | Gagal membuat pesanan; stok sudah dikembalikan |
 
 ## Yang belum ada
 
 - Keranjang persisten / endpoint `/api/v1/cart`.
 - Cron kedaluwarsa yang membatalkan pesanan dan melepas `reserved`.
-- Adapter pembayaran konkret: `paymentProvider` saat ini hanya disimpan di baris `payments`; instruksi transfer dan konfirmasi admin ada di roadmap item 4.
+- Gateway pembayaran lain (doit.id, dll). Adapter `manual` sudah ada ([payments.md](payments.md)).
 - Admin daftar/detail pesanan (item 7) dan storefront checkout (item 6).
 - Ongkos kirim dan kupon (item 9).
