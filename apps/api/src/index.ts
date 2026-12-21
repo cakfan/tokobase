@@ -1,0 +1,58 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { createDb, schema } from "@tokobase/db";
+import type { Env } from "./env";
+import { createAuth } from "./auth";
+import { admin } from "./routes/admin";
+import { authStatus } from "./routes/auth-status";
+import { webhooks } from "./routes/webhooks";
+
+const app = new Hono<{ Bindings: Env }>();
+
+app.use("/api/*", async (c, next) => {
+  const allowed = c.env.ADMIN_ORIGINS?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  const middleware = cors({
+    origin: allowed?.length ? allowed : ["http://localhost:5173"],
+    credentials: true,
+  });
+  await middleware(c, next);
+});
+
+app.get("/health", async (c) => {
+  // Query ringan untuk memastikan binding D1 hidup.
+  const db = createDb(c.env.DB);
+  const row = await db.$client.prepare("select 1 as ok").first<{ ok: number }>();
+  return c.json({ status: "ok", db: row?.ok === 1 });
+});
+
+app.get("/api/v1", (c) => c.json({ name: "tokobase-api", version: "v1" }));
+
+app.all("/api/auth/*", async (c) => {
+  // Satu toko = satu deployment: hanya akun admin pertama yang boleh mendaftar.
+  if (c.req.method === "POST" && new URL(c.req.url).pathname === "/api/auth/sign-up/email") {
+    const rows = await createDb(c.env.DB)
+      .select({ id: schema.user.id })
+      .from(schema.user)
+      .limit(1);
+    if (rows.length > 0) {
+      return c.json({ message: "Pendaftaran ditutup: akun admin pertama sudah dibuat." }, 403);
+    }
+  }
+  return createAuth(c.env).handler(c.req.raw);
+});
+
+app.route("/api/v1/auth", authStatus);
+app.route("/api/v1/admin", admin);
+
+// TODO: /api/v1/products, /api/v1/cart, /api/v1/checkout (lihat docs/roadmap.md)
+app.route("/api/v1/webhooks", webhooks);
+
+app.notFound((c) => c.json({ error: "not_found" }, 404));
+app.onError((err, c) => {
+  console.error(err);
+  return c.json({ error: "internal_error" }, 500);
+});
+
+export default app;

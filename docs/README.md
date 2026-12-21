@@ -1,0 +1,17 @@
+# Dokumentasi Tokobase
+
+| Dokumen | Isi |
+|---|---|
+| [getting-started.md](getting-started.md) | Menjalankan proyek di komputer lokal |
+| [architecture.md](architecture.md) | Gambaran arsitektur, alur data, dan batasan Cloudflare |
+| [database.md](database.md) | Skema, konvensi, dan cara membuat migrasi |
+| [authentication.md](authentication.md) | Autentikasi admin, sesi, 2FA, dan konfigurasi rahasianya |
+| [payments.md](payments.md) | Adapter pembayaran, state machine, webhook |
+| [brand-guideline.md](brand-guideline.md) | Identitas merek: logo, warna, tipografi, suara |
+| [theming.md](theming.md) | Rencana sistem tema (sections + blocks) |
+| [deployment.md](deployment.md) | Deploy ke Cloudflare dan konfigurasi binding |
+| [conventions.md](conventions.md) | Konvensi kode, commit, dan dokumentasi |
+| [roadmap.md](roadmap.md) | Status dan urutan pengerjaan |
+| [decisions/](decisions/) | Architecture Decision Records (ADR) |
+
+Aturan: setiap perubahan yang memengaruhi dokumen di atas harus memperbaruinya dalam commit yang sama.

@@ -1,0 +1,169 @@
+import { and, eq } from "drizzle-orm";
+import type { DrizzleD1Database } from "drizzle-orm/d1";
+import * as schema from "@tokobase/db/schema";
+import { orders, orderEvents, paymentEvents, payments, type PaymentStatus } from "@tokobase/db/schema";
+import { canTransitionPayment } from "./state-machine";
+
+type Db = DrizzleD1Database<typeof schema>;
+
+/* ------------------------------------------------------------------ */
+/* 1. Kontrak adapter. Setiap provider (manual, doit, midtrans, ...)  */
+/*    cukup mengimplementasikan interface ini.                         */
+/* ------------------------------------------------------------------ */
+
+export interface CreatePaymentInput {
+  paymentId: string; // ID internal; bisa dipakai sebagai reference/idempotency key di provider
+  orderNumber: string;
+  amount: number; // rupiah
+  method?: string; // "qris", "va_bni", ...
+  customer: { email: string; phone?: string | null };
+  expiresAt: Date;
+  returnUrl: string;
+}
+
+export interface CreatePaymentResult {
+  providerRef: string | null;
+  amount: number; // bisa berbeda dari input (mis. manual transfer menambah kode unik)
+  paymentUrl?: string;
+  instructions?: Record<string, unknown>; // no. VA, QR string, rekening tujuan
+}
+
+export interface NormalizedPaymentEvent {
+  eventId: string; // unik per event di sisi provider (dipakai untuk idempotensi)
+  providerRef: string;
+  type: string; // nama event asli provider, untuk audit
+  status: PaymentStatus; // sudah dipetakan ke status internal
+  amount?: number; // jumlah yang diterima, bila provider mengirimkannya
+  raw: unknown;
+}
+
+export class WebhookVerificationError extends Error {}
+
+export interface PaymentAdapter<Env = unknown> {
+  readonly id: string;
+  readonly displayName: string;
+  createPayment(input: CreatePaymentInput, env: Env): Promise<CreatePaymentResult>;
+  /** Wajib memverifikasi signature dan melempar WebhookVerificationError bila tidak valid. */
+  parseWebhook(request: Request, env: Env): Promise<NormalizedPaymentEvent>;
+  getStatus?(providerRef: string, env: Env): Promise<PaymentStatus>;
+  cancel?(providerRef: string, env: Env): Promise<void>;
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Handler webhook idempoten.                                       */
+/* ------------------------------------------------------------------ */
+
+export type WebhookResult =
+  | { status: "applied"; paymentId: string }
+  | { status: "duplicate" }
+  | { status: "ignored"; reason: string };
+
+export async function handlePaymentWebhook<Env>(
+  db: Db,
+  adapter: PaymentAdapter<Env>,
+  request: Request,
+  env: Env,
+): Promise<WebhookResult> {
+  // 1) Verifikasi signature. Gagal => lempar error, route mengembalikan 401/400.
+  const event = await adapter.parseWebhook(request, env);
+
+  // 2) Catat event. Unique (provider, event_id) membuat pengiriman ulang tidak diproses dua kali.
+  const [inserted] = await db
+    .insert(paymentEvents)
+    .values({
+      id: crypto.randomUUID(),
+      provider: adapter.id,
+      eventId: event.eventId,
+      type: event.type,
+      payload: event.raw,
+    })
+    .onConflictDoNothing()
+    .returning();
+
+  const row =
+    inserted ??
+    (await db
+      .select()
+      .from(paymentEvents)
+      .where(and(eq(paymentEvents.provider, adapter.id), eq(paymentEvents.eventId, event.eventId)))
+      .get())!;
+
+  if (row.processedAt) return { status: "duplicate" };
+
+  const markProcessed = (outcome: string, paymentId?: string) =>
+    db
+      .update(paymentEvents)
+      .set({ processedAt: new Date(), outcome, paymentId: paymentId ?? null })
+      .where(eq(paymentEvents.id, row.id));
+
+  // 3) Cari pembayaran.
+  const payment = await db
+    .select()
+    .from(payments)
+    .where(and(eq(payments.provider, adapter.id), eq(payments.providerRef, event.providerRef)))
+    .get();
+
+  if (!payment) {
+    await markProcessed("ignored:unknown_payment");
+    return { status: "ignored", reason: "unknown_payment" };
+  }
+
+  // 4) Pengaman: jumlah yang dibayar harus sama dengan tagihan.
+  if (event.status === "paid" && event.amount !== undefined && event.amount !== payment.amount) {
+    await markProcessed("ignored:amount_mismatch", payment.id);
+    return { status: "ignored", reason: "amount_mismatch" }; // idealnya tampilkan peringatan di admin
+  }
+
+  // 5) Event yang tidak valid untuk status sekarang (mis. "expired" datang setelah "paid") diabaikan.
+  if (!canTransitionPayment(payment.status, event.status)) {
+    await markProcessed(`ignored:${payment.status}->${event.status}`, payment.id);
+    return { status: "ignored", reason: "invalid_transition" };
+  }
+
+  // 6) Terapkan perubahan dalam satu batch. D1 tidak punya transaksi interaktif,
+  //    jadi setiap UPDATE diberi guard status ("where status = ...") agar aman bila diulang.
+  const now = new Date();
+  const statements = [
+    db
+      .update(payments)
+      .set({
+        status: event.status,
+        paidAt: event.status === "paid" ? now : payment.paidAt,
+        updatedAt: now,
+      })
+      .where(and(eq(payments.id, payment.id), eq(payments.status, payment.status))),
+  ];
+
+  if (event.status === "paid") {
+    statements.push(
+      db
+        .update(orders)
+        .set({ status: "paid", updatedAt: now })
+        .where(and(eq(orders.id, payment.orderId), eq(orders.status, "awaiting_payment"))) as never,
+      db.insert(orderEvents).values({
+        id: crypto.randomUUID(),
+        orderId: payment.orderId,
+        fromStatus: "awaiting_payment",
+        toStatus: "paid",
+        actor: `webhook:${adapter.id}`,
+        reason: event.type,
+      }) as never,
+    );
+  }
+
+  statements.push(markProcessed("applied", payment.id) as never);
+
+  await db.batch(statements as unknown as [(typeof statements)[0], ...(typeof statements)[number][]]);
+  return { status: "applied", paymentId: payment.id };
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Catatan penerapan                                                */
+/* ------------------------------------------------------------------ */
+// - Adapter "manual": createPayment menambahkan kode unik ke amount dan mengembalikan rekening tujuan
+//   di `instructions`. Tidak ada webhook; admin mengonfirmasi lewat endpoint yang memanggil
+//   logika yang sama (payment pending -> paid, order awaiting_payment -> paid, tulis order_events).
+// - Cron: cari orders awaiting_payment dengan expires_at < now, ubah ke cancelled
+//   (cancelReason "payment_expired"), tandai payment "expired", dan kembalikan stok yang direservasi.
+// - Route webhook: tangkap WebhookVerificationError -> 401. Selain itu balas 200 setelah event
+//   tercatat, supaya provider tidak mengirim ulang tanpa henti.

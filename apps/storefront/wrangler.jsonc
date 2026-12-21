@@ -1,0 +1,9 @@
+{
+  // Best-effort untuk adapter Cloudflare Astro. Verifikasi dengan dokumentasi terbaru
+  // sebelum deploy pertama (lihat docs/deployment.md).
+  "name": "tokobase-storefront",
+  "main": "./dist/_worker.js/index.js",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "directory": "./dist" }
+}

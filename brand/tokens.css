@@ -1,0 +1,61 @@
+/* Tokobase design tokens. Sumber kebenaran warna & tipografi: docs/brand-guideline.md */
+:root {
+  /* Merek */
+  --tb-ink: #0E1330;          /* Tinta: teks, latar gelap */
+  --tb-kobalt: #4A55FF;       /* Kobalt: warna primer, tombol, tautan */
+  --tb-kobalt-hover: #3A44E0; /* Kobalt 600: hover/active */
+  --tb-kobalt-muda: #9AA1FF;  /* Kobalt muda: aksen di latar gelap */
+  --tb-kunyit: #FFB000;       /* Kunyit: aksen di latar gelap/berwarna */
+  --tb-kunyit-tua: #F29A00;   /* Kunyit tua: aksen di latar terang (bukan untuk teks) */
+  --tb-kapur: #F6F4EE;        /* Kapur: latar hangat */
+  --tb-white: #FFFFFF;
+
+  /* Skala Kobalt */
+  --tb-kobalt-50: #EEF0FF;  --tb-kobalt-100: #E0E3FF; --tb-kobalt-200: #C4C9FF;
+  --tb-kobalt-300: #9AA1FF; --tb-kobalt-400: #7480FF; --tb-kobalt-500: #4A55FF;
+  --tb-kobalt-600: #3A44E0; --tb-kobalt-700: #2E36B8; --tb-kobalt-800: #232A8C; --tb-kobalt-900: #1A1F66;
+
+  /* Skala Abu (bernuansa tinta) */
+  --tb-gray-100: #ECEDF3; --tb-gray-200: #D9DBE6; --tb-gray-300: #B6BAD0; --tb-gray-400: #8A90AD;
+  --tb-gray-500: #5F6788; --tb-gray-600: #444C75; --tb-gray-700: #2B3358; --tb-gray-800: #1A2040;
+
+  /* Semantik */
+  --tb-success: #0C7C3C;
+  --tb-danger: #C42B31;
+  --tb-warning: #B45309;
+
+  /* Tipografi */
+  --tb-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tb-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Bentuk */
+  --tb-radius-sm: 8px;
+  --tb-radius-md: 12px;
+  --tb-radius-lg: 20px;
+}
+
+/* Tema gelap: pakai token semantik di aplikasi, jangan memakai warna mentah. */
+:root {
+  --bg: var(--tb-white);
+  --bg-subtle: var(--tb-kapur);
+  --fg: var(--tb-ink);
+  --fg-muted: var(--tb-gray-500);
+  --border: var(--tb-gray-200);
+  --primary: var(--tb-kobalt);
+  --primary-hover: var(--tb-kobalt-hover);
+  --on-primary: var(--tb-white);
+  --accent: var(--tb-kunyit-tua);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--tb-ink);
+    --bg-subtle: var(--tb-gray-800);
+    --fg: var(--tb-white);
+    --fg-muted: var(--tb-gray-300);
+    --border: var(--tb-gray-700);
+    --primary: var(--tb-kobalt);
+    --primary-hover: var(--tb-kobalt-400);
+    --on-primary: var(--tb-white);
+    --accent: var(--tb-kunyit);
+  }
+}

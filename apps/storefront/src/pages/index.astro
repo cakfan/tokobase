@@ -1,0 +1,18 @@
+---
+// Storefront dirender di server (SSR) lewat Cloudflare Workers.
+// Data diambil dari API (apps/api). Alamat API diatur lewat PUBLIC_API_URL.
+const apiUrl = import.meta.env.PUBLIC_API_URL ?? "http://localhost:8787";
+---
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Tokobase</title>
+  </head>
+  <body>
+    <h1>Toko Anda</h1>
+    <p>Storefront berjalan. API: {apiUrl}</p>
+    <p>TODO: katalog, detail produk, keranjang, checkout (lihat docs/roadmap.md).</p>
+  </body>
+</html>

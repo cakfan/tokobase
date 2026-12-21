@@ -1,0 +1,7 @@
+# Salin menjadi .dev.vars (jangan di-commit). Rahasia provider pembayaran dll.
+# Buat secret dengan: openssl rand -base64 32
+BETTER_AUTH_SECRET=ganti_dengan_secret_minimal_32_karakter_yang_unik
+BETTER_AUTH_URL=http://localhost:8787
+ADMIN_ORIGINS=http://localhost:5173
+# DOIT_API_KEY=
+# DOIT_WEBHOOK_SECRET=

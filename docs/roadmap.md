@@ -1,0 +1,38 @@
+# Roadmap
+
+Centang item saat selesai dan perbarui dokumen terkait.
+
+## Selesai
+
+- [x] Skema database inti (produk, varian, pesanan, pembayaran, event webhook, audit log)
+- [x] State machine pesanan dan pembayaran
+- [x] Kontrak adapter pembayaran dan handler webhook idempoten
+- [x] Kerangka monorepo (api, admin, storefront, db, core, shared); typecheck dan build lolos
+- [x] Migrasi awal dan D1 lokal berjalan
+- [x] Nama proyek: Tokobase (scope paket `@tokobase/*`), lihat ADR 0004
+- [x] Identitas visual: logo, palet, tipografi, brand guideline (ADR 0005, `docs/brand-guideline.md`)
+- [x] Autentikasi admin: Better Auth + D1, akun pertama saja, 2FA, reset sandi, manajemen pengguna (ADR 0006, `docs/authentication.md`)
+
+## Berikutnya (urutan disarankan)
+
+1. [x] Autentikasi admin (Better Auth) + tabel pengguna — selesai, lihat bagian Selesai
+2. [ ] CRUD produk dan varian (API + admin) + upload gambar ke R2
+3. [ ] Checkout: hitung total di server, buat pesanan, **reservasi stok**
+4. [ ] Adapter pembayaran `manual` + endpoint konfirmasi admin
+5. [ ] Cron kedaluwarsa: batalkan pesanan, lepas stok
+6. [ ] Storefront: katalog, detail produk, keranjang, checkout
+7. [ ] Admin: daftar dan detail pesanan, ubah status lewat state machine
+8. [ ] Adapter doit.id (atau gateway lain)
+9. [ ] Ongkos kirim (adapter), notifikasi email
+10. [ ] Setup wizard dan tombol Deploy to Cloudflare
+11. [ ] Sistem tema (sections + blocks) dan editor layout
+12. [ ] Hooks/event untuk plugin
+
+## Pertanyaan terbuka
+
+- Lisensi kode (MIT/Apache-2.0/AGPL?) dan kebijakan pemakaian nama/logo (merek dagang, aturan untuk fork).
+- Pemeriksaan merek (PDKI) dan pengamanan domain, organisasi GitHub, scope npm `@tokobase`.
+- Sistem akun pelanggan vs checkout tamu saja pada MVP.
+- Pencarian produk: SQLite FTS5 cukupkah?
+- Apakah perlu Durable Object untuk stok sejak awal, atau transaksi `batch` cukup?
+- Bahasa dokumentasi: hanya Indonesia, atau tambah Inggris agar kontributor global bisa ikut? (lihat ADR 0001)

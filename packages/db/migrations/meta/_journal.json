@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797778606406,
+      "tag": "0000_mysterious_bedlam",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797848679368,
+      "tag": "0001_dapper_matthew_murdock",
+      "breakpoints": true
+    }
+  ]
+}

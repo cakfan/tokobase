@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tokobase-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tokobase",
+      // Ganti dengan ID dari `wrangler d1 create tokobase`. Untuk dev lokal nilainya tidak dipakai.
+      "database_id": "REPLACE_WITH_D1_ID",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ]
+  // Aktifkan bila dibutuhkan (lihat docs/deployment.md):
+  // "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "tokobase-media" }],
+  // "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_ID" }],
+  // "triggers": { "crons": ["*/10 * * * *"] }
+}
