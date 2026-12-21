@@ -12,11 +12,12 @@ Centang item saat selesai dan perbarui dokumen terkait.
 - [x] Nama proyek: Tokobase (scope paket `@tokobase/*`), lihat ADR 0004
 - [x] Identitas visual: logo, palet, tipografi, brand guideline (ADR 0005, `docs/brand-guideline.md`)
 - [x] Autentikasi admin: Better Auth + D1, akun pertama saja, 2FA, reset sandi, manajemen pengguna (ADR 0006, `docs/authentication.md`)
+- [x] CRUD produk dan varian (API + admin) + upload gambar ke R2 (ADR 0007, `docs/catalog.md`)
 
 ## Berikutnya (urutan disarankan)
 
 1. [x] Autentikasi admin (Better Auth) + tabel pengguna — selesai, lihat bagian Selesai
-2. [ ] CRUD produk dan varian (API + admin) + upload gambar ke R2
+2. [x] CRUD produk dan varian (API + admin) + upload gambar ke R2 — selesai, lihat bagian Selesai
 3. [ ] Checkout: hitung total di server, buat pesanan, **reservasi stok**
 4. [ ] Adapter pembayaran `manual` + endpoint konfirmasi admin
 5. [ ] Cron kedaluwarsa: batalkan pesanan, lepas stok

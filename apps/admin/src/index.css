@@ -9,7 +9,7 @@ body {
   background: var(--bg);
   color: var(--fg);
 }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a, .link { color: var(--primary); }
 
@@ -39,7 +39,7 @@ a, .link { color: var(--primary); }
 /* Form */
 .form { display: grid; gap: 16px; margin-top: 20px; }
 .form label { display: grid; gap: 6px; font-weight: 600; font-size: 0.9rem; }
-input, select {
+input, select, textarea {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--border);
@@ -126,6 +126,19 @@ button.danger { background: var(--tb-danger); }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
 th { font-size: 0.85rem; color: var(--fg-muted); }
+
+/* Katalog */
+.panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.product-list { display: grid; gap: 12px; margin-top: 20px; }
+.product-item { padding: 16px; border: 1px solid var(--border); border-radius: var(--tb-radius-sm); }
+.product-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.danger-text { color: var(--tb-danger); }
+.thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.thumbs img { width: 64px; height: 64px; object-fit: cover; border: 1px solid var(--border); border-radius: var(--tb-radius-sm); }
+.thumb { display: grid; gap: 4px; justify-items: center; }
+.variants { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.variants table input { width: 110px; }
 
 @media (prefers-color-scheme: dark) {
   .auth-card { box-shadow: none; }
