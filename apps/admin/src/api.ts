@@ -86,6 +86,25 @@ export type OrderDetail = OrderSummary & {
   }>;
 };
 
+export type SetupStatus = { completed: boolean; hasSettings: boolean };
+
+export type SetupConfig = {
+  manualBankConfigured: boolean;
+  doitConfigured: boolean;
+  resendConfigured: boolean;
+  shippingFlatRate: number;
+  emailProvider: string;
+};
+
+export type StoreSettings = {
+  id: string;
+  storeName: string;
+  currency: string;
+  paymentProvider: string;
+  setupCompletedAt: string | null;
+  metadata: Record<string, unknown> | null;
+};
+
 export function mediaUrl(key: string): string {
   return `${apiUrl}/api/media/${encodeURIComponent(key).replace(/%2F/gi, "/")}`;
 }

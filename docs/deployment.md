@@ -12,17 +12,25 @@ Status: **belum diuji deploy sungguhan.** Konfigurasi `wrangler.jsonc` di `apps/
 | KV `SESSION` | storefront | diminta adapter Astro Cloudflare; tambahkan atau nonaktifkan sesi |
 | Cron Trigger | api (pesanan kedaluwarsa) | wajib |
 
-## Langkah manual (sementara, sebelum ada tombol "Deploy to Cloudflare")
+## Tombol Deploy to Cloudflare
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cakfan/tokobase)
+
+Tombol itu menyiapkan repositori di akun Cloudflare Anda. Cloudflare **belum mendukung monorepo penuh**, jadi tombol tersebut belum bisa men-deploy ketiga Worker sekaligus dan tidak menggantikan langkah di bawah ini. Setelah template per-aplikasi tersedia, bagian ini akan disederhanakan.
+
+## Deploy dengan satu perintah
+
+Siapkan sumber daya dan rahasia dulu, lalu jalankan `bun run deploy` dari root:
 
 ```bash
 bunx wrangler login
 bunx wrangler d1 create tokobase               # salin database_id ke apps/api/wrangler.jsonc
 bunx wrangler r2 bucket create tokobase-media   # penyimpanan gambar produk
-bun run --filter @tokobase/api db:migrate:remote   # terapkan migrasi
-bun run --filter @tokobase/api deploy
-bun run --filter @tokobase/admin build && (cd apps/admin && bunx wrangler deploy)
-bun run --filter @tokobase/storefront build && (cd apps/storefront && bunx wrangler deploy)
+cd apps/api && bunx wrangler secret put BETTER_AUTH_SECRET && cd ../..
+bun run deploy
 ```
+
+`bun run deploy` menjalankan build, migrasi D1 remote, lalu deploy api → admin → storefront.
 
 Rahasia provider pembayaran dan autentikasi: `bunx wrangler secret put <NAMA>` di `apps/api`. Yang wajib untuk auth: `BETTER_AUTH_SECRET` dan `BETTER_AUTH_URL` (URL publik Worker API). Set juga `ADMIN_ORIGINS` ke origin SPA admin. Lihat [authentication.md](authentication.md).
 
@@ -30,10 +38,11 @@ Untuk pembayaran manual, isi `MANUAL_BANK_NAME`, `MANUAL_ACCOUNT_NUMBER`, dan `M
 
 Ongkos kirim diatur lewat `SHIPPING_FLAT_RATE` dan `SHIPPING_FREE_THRESHOLD` (integer rupiah). Untuk email produksi, set `EMAIL_PROVIDER=resend` beserta `RESEND_API_KEY` dan `EMAIL_FROM`; tanpa itu email hanya dicetak di log Worker. Lihat [shipping-email.md](shipping-email.md).
 
-**Belum aman untuk produksi:** pengiriman email reset masih berupa log di Worker. Pasang penyedia email sebelum menerima pengguna sungguhan.
+**Sebelum produksi:** set `EMAIL_PROVIDER=resend` beserta kredensialnya. Tanpa itu email (termasuk tautan reset kata sandi) hanya dicetak di log Worker.
+
+Setelah deploy, buka admin dan selesaikan **setup wizard** (nama toko, provider pembayaran, ringkasan konfigurasi). Status setup bisa dicek di `GET /api/v1/setup/status`.
 
 ## Rencana
 
-- Tombol **Deploy to Cloudflare** yang menyiapkan Worker, D1, R2, KV dari repo.
-- **Setup wizard** saat pertama kali dibuka: nama toko, akun admin, mata uang, provider pembayaran, lalu menjalankan migrasi dan mengisi data awal.
+- Template per-aplikasi agar tombol **Deploy to Cloudflare** benar-benar bisa men-deploy monorepo.
 - Domain kustom dan CORS: sesuaikan `cors()` di `apps/api/src/index.ts` agar hanya mengizinkan origin admin/storefront milik toko.
