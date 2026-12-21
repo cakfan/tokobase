@@ -11,6 +11,7 @@
 | [storefront.md](storefront.md) | Katalog, detail produk, keranjang, dan checkout pembeli |
 | [authentication.md](authentication.md) | Autentikasi admin, sesi, 2FA, dan konfigurasi rahasianya |
 | [payments.md](payments.md) | Adapter pembayaran, state machine, webhook |
+| [orders.md](orders.md) | Daftar/detail pesanan dan perubahan status di admin |
 | [brand-guideline.md](brand-guideline.md) | Identitas merek: logo, warna, tipografi, suara |
 | [theming.md](theming.md) | Rencana sistem tema (sections + blocks) |
 | [deployment.md](deployment.md) | Deploy ke Cloudflare dan konfigurasi binding |

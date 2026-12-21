@@ -35,6 +35,57 @@ export type AdminPayment = {
   createdAt: string;
 };
 
+export type OrderStatus =
+  | "awaiting_payment"
+  | "paid"
+  | "processing"
+  | "shipped"
+  | "completed"
+  | "cancelled"
+  | "refunded";
+
+export type OrderSummary = {
+  id: string;
+  number: string;
+  status: OrderStatus;
+  customerEmail: string;
+  total: number;
+  createdAt: string;
+};
+
+export type OrderDetail = OrderSummary & {
+  customerPhone: string | null;
+  subtotal: number;
+  shippingCost: number;
+  discountTotal: number;
+  cancelReason: string | null;
+  expiresAt: string | null;
+  items: Array<{
+    id: string;
+    sku: string;
+    name: string;
+    unitPrice: number;
+    quantity: number;
+    lineTotal: number;
+  }>;
+  payments: Array<{
+    id: string;
+    provider: string;
+    method: string | null;
+    amount: number;
+    status: string;
+    paidAt: string | null;
+  }>;
+  events: Array<{
+    id: string;
+    fromStatus: string | null;
+    toStatus: string;
+    actor: string;
+    reason: string | null;
+    createdAt: string;
+  }>;
+};
+
 export function mediaUrl(key: string): string {
   return `${apiUrl}/api/media/${encodeURIComponent(key).replace(/%2F/gi, "/")}`;
 }
