@@ -1,0 +1,130 @@
+---
+import { formatRupiah } from "@tokobase/shared";
+import StoreLayout from "../../layouts/StoreLayout.astro";
+import { apiGet, imageKeys, mediaUrl } from "../../lib/api";
+import type { Product } from "../../lib/types";
+
+const slug = Astro.params.slug ?? "";
+let product: Product | null = null;
+let error = "";
+try {
+  const data = await apiGet<{ product: Product }>(`/api/v1/products/${encodeURIComponent(slug)}`);
+  product = data.product;
+} catch {
+  error = "Produk tidak ditemukan atau belum aktif.";
+  Astro.response.status = 404;
+}
+
+const images = product ? imageKeys(product) : [];
+---
+
+<StoreLayout title={product?.name ?? "Produk"}>
+  {error && <p class="error">{error}</p>}
+  <p><a href="/">← Kembali ke katalog</a></p>
+
+  {product && (
+    <div class="product-detail">
+      <div class="gallery">
+        <img id="main-image" src={images[0] ? mediaUrl(images[0]) : "/placeholder.svg"} alt={product.name} />
+        {images.length > 1 && (
+          <div class="thumbs">
+            {images.map((key) => (
+              <img
+                src={mediaUrl(key)}
+                alt={product.name}
+                data-thumb={mediaUrl(key)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div>
+        <h1>{product.name}</h1>
+        {product.description && <p>{product.description}</p>}
+
+        <form id="add-form">
+          <div class="variant-list">
+            {product.variants.map((variant, index) => {
+              const available = variant.stock - variant.reserved;
+              return (
+                <label class="variant">
+                  <span>
+                    <input
+                      type="radio"
+                      name="variant"
+                      value={variant.id}
+                      checked={index === 0 && available > 0}
+                      disabled={available <= 0}
+                      data-variant-id={variant.id}
+                      data-variant-name={variant.name}
+                      data-sku={variant.sku}
+                      data-price={variant.price}
+                      data-max={Math.max(available, 0)}
+                    />
+                    {variant.name}
+                    <small class="muted"> · {variant.sku}</small>
+                  </span>
+                  <span class="price">
+                    {formatRupiah(variant.price)}
+                    <small class="muted">{available > 0 ? ` · sisa ${available}` : " · habis"}</small>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+
+          <label>
+            Jumlah
+            <input type="number" name="quantity" min="1" value="1" max={Math.max(...product.variants.map((v) => v.stock - v.reserved), 1)} />
+          </label>
+          <p><button type="submit" class="primary" data-add-to-cart>Tambah ke keranjang</button></p>
+          <p id="add-status" class="muted" role="status"></p>
+        </form>
+      </div>
+    </div>
+  )}
+</StoreLayout>
+
+<script>
+  import { addToCart } from "../../scripts/cart";
+
+  const mainImage = document.getElementById("main-image") as HTMLImageElement | null;
+  document.querySelectorAll<HTMLImageElement>("[data-thumb]").forEach((thumb) => {
+    thumb.addEventListener("click", () => {
+      if (mainImage && thumb.dataset.thumb) mainImage.src = thumb.dataset.thumb;
+    });
+  });
+
+  const form = document.getElementById("add-form") as HTMLFormElement | null;
+  const status = document.getElementById("add-status");
+  form?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const checked = form.querySelector<HTMLInputElement>("input[name='variant']:checked");
+    const quantityInput = form.querySelector<HTMLInputElement>("input[name='quantity']");
+    if (!checked || !status) return;
+    if (checked.disabled) {
+      status.textContent = "Varian ini habis.";
+      return;
+    }
+
+    const quantity = Number(quantityInput?.value ?? "1");
+    const max = Number(checked.dataset.max ?? "0");
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > max) {
+      status.textContent = `Jumlah harus antara 1 dan ${max}.`;
+      return;
+    }
+
+    addToCart({
+      variantId: checked.value,
+      productSlug: location.pathname.split("/").pop() ?? "",
+      productName: document.querySelector("h1")?.textContent ?? "",
+      variantName: checked.dataset.variantName ?? "",
+      sku: checked.dataset.sku ?? "",
+      price: Number(checked.dataset.price ?? "0"),
+      quantity,
+      max,
+    });
+    status.textContent = `${quantity} item ditambahkan ke keranjang.`;
+  });
+</script>

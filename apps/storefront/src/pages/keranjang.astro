@@ -1,0 +1,192 @@
+---
+import { formatRupiah } from "@tokobase/shared";
+import StoreLayout from "../layouts/StoreLayout.astro";
+---
+
+<StoreLayout title="Keranjang">
+  <h1>Keranjang</h1>
+  <p class="muted">Harga ditampilkan sebagai perkiraan; total final dihitung server saat checkout.</p>
+
+  <div id="cart-items"></div>
+  <p id="cart-empty" class="empty" hidden>Keranjang masih kosong. <a href="/">Lihat katalog →</a></p>
+
+  <p class="price">Total: <span id="cart-total">{formatRupiah(0)}</span></p>
+
+  <form id="checkout-form" class="checkout-form" hidden>
+    <label>
+      Email
+      <input type="email" name="email" required autocomplete="email" />
+    </label>
+    <label>
+      Telepon (opsional)
+      <input type="tel" name="phone" autocomplete="tel" />
+    </label>
+    <label>
+      Metode pembayaran
+      <select name="paymentProvider">
+        <option value="manual">Transfer bank manual</option>
+      </select>
+    </label>
+    <button type="submit" class="primary">Checkout</button>
+    <p id="checkout-status" class="muted" role="status"></p>
+  </form>
+
+  <div id="receipt" class="receipt" hidden>
+    <h2>Pesanan dibuat</h2>
+    <p>Simpan nomor pesanan berikut untuk konfirmasi pembayaran.</p>
+    <dl id="receipt-details"></dl>
+    <p><a class="button" href="/">Belanja lagi</a></p>
+  </div>
+</StoreLayout>
+
+<script>
+  import { formatRupiah } from "@tokobase/shared";
+  import { clearCart, readCart, writeCart } from "../scripts/cart";
+  import type { CartLine, CheckoutResponse } from "../lib/types";
+
+  const API_URL = (import.meta.env.PUBLIC_API_URL ?? "http://localhost:8787").replace(/\/$/, "");
+
+  const container = document.getElementById("cart-items") as HTMLDivElement;
+  const empty = document.getElementById("cart-empty") as HTMLParagraphElement;
+  const totalEl = document.getElementById("cart-total") as HTMLSpanElement;
+  const form = document.getElementById("checkout-form") as HTMLFormElement;
+  const status = document.getElementById("checkout-status") as HTMLParagraphElement;
+  const receipt = document.getElementById("receipt") as HTMLDivElement;
+  const receiptDetails = document.getElementById("receipt-details") as HTMLDListElement;
+
+  function addRow(dl: HTMLDListElement, label: string, value: string) {
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    dl.append(dt, dd);
+  }
+
+  function render() {
+    const lines = readCart();
+    container.replaceChildren();
+
+    if (lines.length === 0) {
+      empty.hidden = false;
+      form.hidden = true;
+      totalEl.textContent = formatRupiah(0);
+      return;
+    }
+
+    empty.hidden = true;
+    form.hidden = false;
+    const table = document.createElement("table");
+    table.className = "cart-table";
+    const head = document.createElement("thead");
+    head.innerHTML = "<tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th></th></tr>";
+    table.append(head);
+
+    const body = document.createElement("tbody");
+    for (const line of lines) {
+      const row = document.createElement("tr");
+
+      const nameCell = document.createElement("td");
+      const link = document.createElement("a");
+      link.href = `/produk/${encodeURIComponent(line.productSlug)}`;
+      link.textContent = `${line.productName} — ${line.variantName}`;
+      nameCell.append(link);
+
+      const priceCell = document.createElement("td");
+      priceCell.textContent = formatRupiah(line.price);
+
+      const qtyCell = document.createElement("td");
+      const qty = document.createElement("input");
+      qty.type = "number";
+      qty.min = "1";
+      qty.max = String(line.max);
+      qty.value = String(line.quantity);
+      qty.setAttribute("aria-label", `Jumlah ${line.sku}`);
+      qty.addEventListener("change", () => {
+        const next = Number(qty.value);
+        const updated = readCart().map((item) =>
+          item.variantId === line.variantId
+            ? { ...item, quantity: Math.min(Math.max(next, 1), item.max) }
+            : item,
+        );
+        writeCart(updated);
+        render();
+      });
+      qtyCell.append(qty);
+
+      const subtotalCell = document.createElement("td");
+      subtotalCell.textContent = formatRupiah(line.price * line.quantity);
+
+      const actionCell = document.createElement("td");
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "secondary";
+      remove.textContent = "Hapus";
+      remove.addEventListener("click", () => {
+        writeCart(readCart().filter((item) => item.variantId !== line.variantId));
+        render();
+      });
+      actionCell.append(remove);
+
+      row.append(nameCell, priceCell, qtyCell, subtotalCell, actionCell);
+      body.append(row);
+    }
+    table.append(body);
+    container.append(table);
+
+    totalEl.textContent = formatRupiah(
+      lines.reduce((sum: number, line: CartLine) => sum + line.price * line.quantity, 0),
+    );
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    status.textContent = "Memproses checkout…";
+    status.classList.remove("error");
+
+    const data = new FormData(form);
+    const lines = readCart();
+    try {
+      const response = await fetch(`${API_URL}/api/v1/checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: String(data.get("email") ?? ""),
+          phone: String(data.get("phone") ?? "") || undefined,
+          paymentProvider: String(data.get("paymentProvider") ?? "manual"),
+          items: lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
+        }),
+      });
+      const payload = (await response.json()) as CheckoutResponse & { error?: string; message?: string };
+      if (!response.ok) throw new Error(payload.message ?? payload.error ?? `HTTP ${response.status}`);
+
+      receiptDetails.replaceChildren();
+      addRow(receiptDetails, "Nomor pesanan", payload.orderNumber);
+      addRow(receiptDetails, "Jumlah transfer", formatRupiah(payload.payment.amount));
+      addRow(receiptDetails, "Batas bayar", new Date(payload.expiresAt).toLocaleString("id-ID"));
+      for (const [key, value] of Object.entries(payload.payment.instructions ?? {})) {
+        const label: Record<string, string> = {
+          bank: "Bank",
+          accountNumber: "Nomor rekening",
+          accountHolder: "Atas nama",
+          uniqueCode: "Kode unik",
+          amountLabel: "Jumlah",
+          note: "Catatan",
+        };
+        addRow(receiptDetails, label[key] ?? key, String(value));
+      }
+
+      clearCart();
+      render();
+      status.textContent = "Checkout berhasil.";
+      form.hidden = true;
+      receipt.hidden = false;
+      receipt.scrollIntoView({ behavior: "smooth" });
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : "Checkout gagal.";
+      status.classList.add("error");
+    }
+  });
+
+  document.addEventListener("cart:changed", render);
+  render();
+</script>

@@ -11,6 +11,8 @@ export interface Env {
   BETTER_AUTH_URL: string;
   // Asal SPA admin yang diizinkan (CORS + trustedOrigins), pisahkan dengan koma.
   ADMIN_ORIGINS?: string;
+  // Asal storefront pembeli yang diizinkan CORS, pisahkan dengan koma.
+  STOREFRONT_ORIGINS?: string;
   // Rekening tujuan pembayaran manual (per toko, diisi lewat vars/secret):
   MANUAL_BANK_NAME?: string;
   MANUAL_ACCOUNT_NUMBER?: string;
