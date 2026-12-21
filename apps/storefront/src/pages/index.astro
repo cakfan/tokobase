@@ -1,18 +1,26 @@
 ---
 // Storefront dirender di server (SSR) lewat Cloudflare Workers.
 // Data diambil dari API (apps/api). Alamat API diatur lewat PUBLIC_API_URL.
-const apiUrl = import.meta.env.PUBLIC_API_URL ?? "http://localhost:8787";
+import StoreLayout from "../layouts/StoreLayout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { apiGet } from "../lib/api";
+import type { Product } from "../lib/types";
+
+let products: Product[] = [];
+let error = "";
+try {
+  const data = await apiGet<{ products: Product[] }>("/api/v1/products");
+  products = data.products;
+} catch {
+  error = "Katalog belum bisa diambil. Pastikan API berjalan (bun run dev).";
+}
 ---
 
-<html lang="id">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Tokobase</title>
-  </head>
-  <body>
-    <h1>Toko Anda</h1>
-    <p>Storefront berjalan. API: {apiUrl}</p>
-    <p>TODO: katalog, detail produk, keranjang, checkout (lihat docs/roadmap.md).</p>
-  </body>
-</html>
+<StoreLayout title="Katalog">
+  <h1>Katalog produk</h1>
+  {error && <p class="error">{error}</p>}
+  {products.length === 0 && !error && <p class="muted">Belum ada produk aktif.</p>}
+  <div class="grid">
+    {products.map((product) => <ProductCard product={product} />)}
+  </div>
+</StoreLayout>

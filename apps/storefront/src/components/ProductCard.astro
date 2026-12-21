@@ -1,0 +1,27 @@
+---
+import { formatRupiah } from "@tokobase/shared";
+import { imageKeys, lowestPrice, mediaUrl } from "../lib/api";
+import type { Product } from "../lib/types";
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const images = imageKeys(product);
+---
+
+<article class="card">
+  <a href={`/produk/${product.slug}`}>
+    {images[0] ? (
+      <img src={mediaUrl(images[0])} alt={product.name} loading="lazy" />
+    ) : (
+      <img src="/placeholder.svg" alt="" loading="lazy" />
+    )}
+  </a>
+  <div class="card-body">
+    <h2><a href={`/produk/${product.slug}`}>{product.name}</a></h2>
+    <p class="price">Mulai {formatRupiah(lowestPrice(product))}</p>
+    <p class="muted">{product.variants.length} varian</p>
+  </div>
+</article>

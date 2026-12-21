@@ -13,15 +13,12 @@ import { expireStaleOrders } from "@tokobase/core/expiry";
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.use("/api/*", async (c, next) => {
-  const allowed = c.env.ADMIN_ORIGINS?.split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-  const middleware = cors({
-    origin: allowed?.length ? allowed : ["http://localhost:5173"],
-    credentials: true,
-  });
-  await middleware(c, next);
+app.use("/api/*", (c, next) => {
+  const adminOrigins = c.env.ADMIN_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? ["http://localhost:5173"];
+  const storefrontOrigins = c.env.STOREFRONT_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? ["http://localhost:4321"];
+  const allowed = [...new Set([...adminOrigins, ...storefrontOrigins])];
+  // Return the middleware response: Hono answers OPTIONS preflight itself.
+  return cors({ origin: allowed, credentials: true })(c, next);
 });
 
 app.get("/health", async (c) => {

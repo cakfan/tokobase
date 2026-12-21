@@ -1,0 +1,57 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Toko Anda" } = Astro.props;
+---
+
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="theme-color" content="#4A55FF" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Toko Anda</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <!-- TODO: ganti dengan nama/logo pemilik toko dari pengaturan toko. -->
+        <a class="brand" href="/">Toko Anda</a>
+        <nav class="site-nav">
+          <a href="/">Katalog</a>
+          <a href="/keranjang">
+            Keranjang
+            <span id="cart-count" class="badge" hidden>0</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page">
+      <slot />
+    </main>
+
+    <footer class="site-footer container">
+      <p>Toko Anda — dibangun dengan Tokobase.</p>
+    </footer>
+
+    <script>
+      import { readCart, cartCount } from "../scripts/cart";
+
+      function refresh() {
+        const badge = document.getElementById("cart-count");
+        if (!badge) return;
+        const count = cartCount(readCart());
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+      }
+
+      document.addEventListener("cart:changed", refresh);
+      refresh();
+    </script>
+  </body>
+</html>
