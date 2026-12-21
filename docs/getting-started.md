@@ -41,3 +41,4 @@ Hapus folder `apps/api/.wrangler/state`, lalu jalankan lagi `bun run db:migrate:
 
 - **Storefront menampilkan peringatan `SESSION` / KV:** adapter Cloudflare Astro mengaktifkan sesi berbasis KV secara default. Belum dipakai sekarang. Tambahkan binding KV `SESSION` di `apps/storefront/wrangler.jsonc` sebelum deploy, atau nonaktifkan sesi bila tidak diperlukan.
 - **`database_id` berisi `REPLACE_WITH_D1_ID`:** wajar untuk lokal. Ganti saat deploy (lihat [deployment.md](deployment.md)).
+- **Halaman admin kosong/blank:** buka lewat `http://localhost:5173` (Vite), bukan file `dist/index.html` langsung. Better Auth membutuhkan base URL absolut; klien admin memakai origin halaman atau `VITE_API_URL` bila API di origin lain. Cek console browser untuk error `Invalid base URL`.
