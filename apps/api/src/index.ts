@@ -7,6 +7,7 @@ import { admin } from "./routes/admin";
 import { authStatus } from "./routes/auth-status";
 import { products } from "./routes/products";
 import { media } from "./routes/media";
+import { checkout } from "./routes/checkout";
 import { webhooks } from "./routes/webhooks";
 
 const app = new Hono<{ Bindings: Env }>();
@@ -48,9 +49,10 @@ app.all("/api/auth/*", async (c) => {
 app.route("/api/media", media);
 app.route("/api/v1/auth", authStatus);
 app.route("/api/v1/products", products);
+app.route("/api/v1/checkout", checkout);
 app.route("/api/v1/admin", admin);
 
-// TODO: /api/v1/cart, /api/v1/checkout (lihat docs/roadmap.md)
+// TODO: /api/v1/cart (lihat docs/roadmap.md)
 app.route("/api/v1/webhooks", webhooks);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));

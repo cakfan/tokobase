@@ -58,4 +58,5 @@ Route membalas 200 setelah event tercatat agar provider tidak mengirim ulang tan
 - Adapter `manual` (kode unik, rekening tujuan, endpoint konfirmasi admin).
 - Adapter doit.id. Cek ulang harga, fitur, dan dokumentasi API di situs mereka sebelum membangun. Catatan saat riset: platform masih baru, bukan pemegang izin PJP sendiri (menggunakan mitra berlisensi BI), dan metode yang tampil hanya VA, QRIS, dan transfer bank.
 - Cron kedaluwarsa: pesanan `awaiting_payment` dengan `expires_at` lewat menjadi `cancelled` (`cancelReason: payment_expired`), pembayaran `expired`, dan stok yang direservasi dikembalikan.
-- Reservasi stok saat checkout.
+
+Checkout sudah membuat pesanan `awaiting_payment` dan pembayaran `pending` dengan jumlah yang dihitung server ([checkout.md](checkout.md)); instruksi pembayaran dan konfirmasi admin masih menyusul.
