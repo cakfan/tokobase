@@ -105,6 +105,8 @@ export type StoreSettings = {
   metadata: Record<string, unknown> | null;
 };
 
+export const STOREFRONT_URL = import.meta.env.VITE_STOREFRONT_URL ?? "http://localhost:4321";
+
 export function mediaUrl(key: string): string {
   return `${apiUrl}/api/media/${encodeURIComponent(key).replace(/%2F/gi, "/")}`;
 }

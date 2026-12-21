@@ -1,26 +1,28 @@
 ---
 // Storefront dirender di server (SSR) lewat Cloudflare Workers.
-// Data diambil dari API (apps/api). Alamat API diatur lewat PUBLIC_API_URL.
+// Layout halaman berasal dari tema yang disimpan pemilik toko lewat editor.
 import StoreLayout from "../layouts/StoreLayout.astro";
-import ProductCard from "../components/ProductCard.astro";
+import ThemeSection from "../components/ThemeSection.astro";
 import { apiGet } from "../lib/api";
+import { getTheme } from "../lib/theme";
 import type { Product } from "../lib/types";
 
+const theme = await getTheme();
 let products: Product[] = [];
 let error = "";
-try {
-  const data = await apiGet<{ products: Product[] }>("/api/v1/products");
-  products = data.products;
-} catch {
-  error = "Katalog belum bisa diambil. Pastikan API berjalan (bun run dev).";
+
+if (theme.sections.some((section) => section.type === "featured_products")) {
+  try {
+    const data = await apiGet<{ products: Product[] }>("/api/v1/products");
+    products = data.products;
+  } catch {
+    error = "Katalog belum bisa diambil. Pastikan API berjalan (bun run dev).";
+  }
 }
 ---
 
-<StoreLayout title="Katalog">
-  <h1>Katalog produk</h1>
+<StoreLayout title="Beranda">
   {error && <p class="error">{error}</p>}
-  {products.length === 0 && !error && <p class="muted">Belum ada produk aktif.</p>}
-  <div class="grid">
-    {products.map((product) => <ProductCard product={product} />)}
-  </div>
+  {theme.sections.length === 0 && <p class="muted">Belum ada section. Atur lewat tab Tema di admin.</p>}
+  {theme.sections.map((section) => <ThemeSection section={section} products={products} />)}
 </StoreLayout>

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { createDb, schema } from "@tokobase/db";
 import type { Env } from "../env";
+import { readTheme } from "./theme-store";
 
 export const setup = new Hono<{ Bindings: Env }>();
 
@@ -25,6 +26,8 @@ setup.get("/config", (c) =>
     emailProvider: c.env.EMAIL_PROVIDER ?? "console",
   }),
 );
+
+setup.get("/theme", async (c) => c.json({ theme: await readTheme(c.env) }));
 
 setup.get("/store", async (c) => {
   const [row] = await createDb(c.env.DB)

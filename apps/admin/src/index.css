@@ -140,6 +140,13 @@ th { font-size: 0.85rem; color: var(--fg-muted); }
 .variants { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
 .variants table input { width: 110px; }
 
+/* Editor tema */
+.theme-editor-list { display: grid; gap: 12px; margin-block: 20px; }
+.theme-section-card { padding: 16px; border: 1px solid var(--border); border-radius: var(--tb-radius-sm); }
+.theme-blocks { display: grid; gap: 8px; margin-top: 12px; }
+.theme-block { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.theme-block input { width: auto; flex: 1 1 180px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--tb-radius-sm); background: var(--bg); color: var(--fg); }
+
 /* Setup wizard */
 .wizard { width: min(100%, 520px); }
 .wizard-steps { display: grid; gap: 6px; margin: 20px 0; padding-left: 20px; color: var(--fg-muted); }
