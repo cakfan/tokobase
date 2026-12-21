@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Panduan untuk AI coding agent dan kontributor. Baca seluruhnya sebelum mengubah kode. Penjelasan lebih lengkap ada di `docs/`.
+Panduan untuk AI coding agent dan kontributor. Baca seluruhnya sebelum mengubah kode. Penjelasan lebih lengkap ada di `docs/`. Alur issue, branch, commit, PR, dan CI ada di [`docs/workflow.md`](docs/workflow.md).
 
 ## Ringkasan proyek
 

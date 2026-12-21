@@ -1,0 +1,40 @@
+name: Fitur baru
+description: Usulan fitur atau peningkatan untuk Tokobase
+title: "[feat]: "
+labels: ["type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Satu issue = satu unit kerja yang bisa selesai dalam satu PR.
+        Cek dulu [roadmap](../blob/main/docs/roadmap.md) agar tidak duplikat.
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Masalah atau kebutuhan
+      description: Apa yang belum bisa dilakukan pengguna? Mengapa ini penting sekarang?
+    validations:
+      required: true
+  - type: textarea
+    id: kriteria
+    attributes:
+      label: Kriteria selesai
+      description: Checklist yang bisa diverifikasi, bukan sekadar "selesai".
+      value: |
+        - [ ] Endpoint / UI yang dibutuhkan tersedia
+        - [ ] `bun run typecheck` dan `bun run build` lolos
+        - [ ] Dokumentasi di `docs/` diperbarui
+    validations:
+      required: true
+  - type: textarea
+    id: pendekatan
+    attributes:
+      label: Pendekatan (opsional)
+      description: Petunjuk teknis, tabel yang berubah, atau ADR yang relevan.
+  - type: checkboxes
+    id: keputusan
+    attributes:
+      label: Keputusan arsitektur
+      options:
+        - label: Perubahan ini perlu ADR baru di `docs/decisions/`
+          required: false

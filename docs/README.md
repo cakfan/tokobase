@@ -11,6 +11,7 @@
 | [theming.md](theming.md) | Rencana sistem tema (sections + blocks) |
 | [deployment.md](deployment.md) | Deploy ke Cloudflare dan konfigurasi binding |
 | [conventions.md](conventions.md) | Konvensi kode, commit, dan dokumentasi |
+| [workflow.md](workflow.md) | Alur issue → branch → commit → PR, CI, dan definisi selesai |
 | [roadmap.md](roadmap.md) | Status dan urutan pengerjaan |
 | [decisions/](decisions/) | Architecture Decision Records (ADR) |
 

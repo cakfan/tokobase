@@ -1,0 +1,42 @@
+name: Bug
+description: Laporkan perilaku yang tidak sesuai dengan yang diharapkan
+title: "[fix]: "
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: ringkasan
+    attributes:
+      label: Apa yang terjadi?
+      description: Jelaskan perilaku yang salah singkat dan jelas.
+    validations:
+      required: true
+  - type: textarea
+    id: diharapkan
+    attributes:
+      label: Apa yang diharapkan?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduksi
+    attributes:
+      label: Langkah mereproduksi
+      value: |
+        1. Buka ...
+        2. Klik ...
+        3. Lihat ...
+    validations:
+      required: true
+  - type: input
+    id: lingkungan
+    attributes:
+      label: Lingkungan
+      description: Mis. `bun run dev` lokal / Worker produksi, browser, versi aplikasi.
+    validations:
+      required: false
+  - type: textarea
+    id: log
+    attributes:
+      label: Log / tangkapan layar
+      description: Jangan sertakan rahasia, token, atau data pribadi pelanggan.
+    validations:
+      required: false

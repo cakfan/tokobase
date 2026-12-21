@@ -1,0 +1,26 @@
+name: Dokumentasi
+description: Perbaikan atau penambahan dokumentasi
+title: "[docs]: "
+labels: ["docs"]
+body:
+  - type: textarea
+    id: masalah
+    attributes:
+      label: Apa yang kurang jelas atau sudah usang?
+    validations:
+      required: true
+  - type: textarea
+    id: perubahan
+    attributes:
+      label: Perubahan yang diusulkan
+      description: Sebutkan file di `docs/` yang terdampak.
+    validations:
+      required: true
+  - type: checkboxes
+    id: cakupan
+    attributes:
+      label: Cakupan
+      options:
+        - label: `docs/README.md` perlu menambah/ memperbarui tautan
+        - label: `docs/roadmap.md` perlu diperbarui
+        - label: `AGENTS.md` perlu diperbarui
